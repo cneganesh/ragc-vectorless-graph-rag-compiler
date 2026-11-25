@@ -1,0 +1,67 @@
+# RAG Compiler Resume Prompt - 2026-11-26
+
+## Current Status
+Phase 0: Project Skeleton COMPLETE
+- CLI scaffolding with `compile | query | update` subcommands
+- Module stubs: compiler.rs, ingest.rs, parser.rs, schema.rs, query.rs, storage.rs
+- Storage module: in-memory HashMap implementation
+- Schema module: manual YAML parser implemented
+- Build issue: requires `dlltool` (MSYS2/Mingw-w64 needed)
+
+## Files Created/Modified Today
+1. Cargo.toml - dependencies (simplified, removed sled/blake3 for build compatibility)
+2. src/main.rs - CLI entry point
+3. src/compiler.rs - compile/update stubs
+4. src/ingest.rs - ingest stubs
+5. src/parser.rs - tokenize/build_span_tree stubs
+6. src/schema.rs - manual YAML parser + tests
+7. src/query.rs - run stubs
+8. src/storage.rs - GraphStore struct (HashMap-based)
+9. BUILD.md - build instructions for Windows/WSL/Docker
+10. src/todo.md - task tracking
+
+## Research Files Already Present
+- accuracy_improvements_synthesis.md - latest 2024-2026 GraphRAG research
+- advantages_over_traditional_rag.md - quantitative comparison
+- challenges_involved.md - indexing/maintenance challenges
+- architecture.md - tech stack design
+- manual.md - integration guide
+
+## Tomorrow's Priority Actions
+
+### Option A: Fix Build Environment First
+1. Install MSYS2: https://www.msys2.org/
+2. Run in MSYS2: `pacman -S mingw-w64-x86_64-gcc`
+3. Build: `cargo build --release`
+
+### Option B: Implement Phase 1 Without Building (Code First)
+1. Implement YAML schema parsing in schema.rs (add test cases for full format)
+2. Implement tokenize() in parser.rs using unicode-segmentation
+3. Implement build_span_tree() for entity extraction
+4. Add pattern matcher generation from schema entities
+
+### Core Implementation Direction
+Focus on pure Rust, zero-LLM approach:
+- Pattern matchers generated from YAML schema at compile time
+- Unicode-aware tokenization for entity boundary detection
+- Pass-through graph construction (no LLM NER/RE)
+- Hash-based provenance tokens (blake3 when build fixed)
+
+## Command to Resume
+```bash
+# Clone/Pull latest
+git pull
+
+# Check status
+cargo check 2>&1 | head -20  # see if build works
+
+# Or start implementing
+code src/schema.rs  # add more comprehensive YAML parsing
+```
+
+## Key Design Principles (DO NOT DEVIATE)
+1. NO HYBRID RAG - pure graph only
+2. ZERO LLM COST at indexing time
+3. Provenance-traced queries
+4. Sub-500ms query response
+5. Embedded in single Rust binary
