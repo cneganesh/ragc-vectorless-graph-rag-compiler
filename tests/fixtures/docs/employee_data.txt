@@ -1,0 +1,12 @@
+Alice Johnson is a Person who works at Acme Corporation, an Organization.
+The company domain is acme.com.
+Alice was hired on 2020-01-15.
+Bob Smith is a Person employed by MegaCorp, another Organization.
+Charlie Brown is a Person who works at Acme Corporation.
+Diana Prince is a Person employed by GlobalTech, an Organization.
+Frank Miller is a Person who works at Acme Corporation.
+
+Organizations:
+Acme Corporation is an Organization with domain=acme.com.
+MegaCorp is an Organization.
+GlobalTech is an Organization.
