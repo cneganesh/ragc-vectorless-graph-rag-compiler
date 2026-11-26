@@ -1,0 +1,4 @@
+{"from":"Person_node","to":"Person_node","label":"employed_by","weight":1.0}
+{"from":"Organization_node","to":"Organization_node","label":"employed_by","weight":1.0}
+{"from":"Person_node","to":"Person_node","label":"employed_by","weight":1.0}
+{"from":"Organization_node","to":"Organization_node","label":"employed_by","weight":1.0}

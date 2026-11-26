@@ -1,0 +1,10 @@
+entities:
+  Person:
+    properties: [name, age, email]
+  Organization:
+    properties: [name, domain]
+relations:
+  employed_by:
+    from: Person
+    to: Organization
+    properties: []
