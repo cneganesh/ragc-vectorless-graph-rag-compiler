@@ -1,4 +1,3 @@
-use std::path::PathBuf;
 
 #[test]
 fn test_sql_ingestion_extracts_schema() {

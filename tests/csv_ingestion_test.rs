@@ -1,4 +1,3 @@
-use std::path::PathBuf;
 
 #[test]
 fn test_csv_ingestion_extracts_headers() {

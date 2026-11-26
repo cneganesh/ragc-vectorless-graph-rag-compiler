@@ -1,11 +1,5 @@
-mod compiler;
-mod ingest;
-mod parser;
-mod query;
-mod schema;
-mod storage;
-
 use clap::{Parser, Subcommand};
+use ragc::{compile, run, run_with_count, update, OutputFormat};
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -42,6 +36,14 @@ enum Commands {
         /// Natural language query
         #[arg(required = true)]
         query: String,
+
+        /// Output format
+        #[arg(short = 'f', long, value_enum, default_value = "text")]
+        format: OutputFormat,
+
+        /// Output only the count of results
+        #[arg(long)]
+        count: bool,
     },
 
     /// Incrementally update an existing workspace with new documents
@@ -69,17 +71,27 @@ fn main() {
             schema,
             out,
         } => {
-            if let Err(e) = compiler::compile(&input, &schema, &out) {
+            if let Err(e) = compile(&input, &schema, &out) {
                 eprintln!("Compile error: {}", e);
                 std::process::exit(1);
             }
         }
-        Commands::Query { workspace, query } => {
-            match query::run(&workspace, &query) {
-                Ok(result) => println!("{}", result),
-                Err(e) => {
-                    eprintln!("Query error: {}", e);
-                    std::process::exit(1);
+        Commands::Query { workspace, query: query_text, format, count } => {
+            if count {
+                match run_with_count(&workspace, &query_text) {
+                    Ok(c) => println!("{}", c),
+                    Err(e) => {
+                        eprintln!("Query error: {}", e);
+                        std::process::exit(1);
+                    }
+                }
+            } else {
+                match run(&workspace, &query_text, format) {
+                    Ok(result) => println!("{}", result),
+                    Err(e) => {
+                        eprintln!("Query error: {}", e);
+                        std::process::exit(1);
+                    }
                 }
             }
         }
@@ -88,7 +100,7 @@ fn main() {
             workspace,
             out,
         } => {
-            if let Err(e) = compiler::update(&input, &workspace, out.as_deref()) {
+            if let Err(e) = update(&input, &workspace, out.as_deref()) {
                 eprintln!("Update error: {}", e);
                 std::process::exit(1);
             }

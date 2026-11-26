@@ -51,8 +51,16 @@ mod tests {
     #[test]
     fn test_build_span_tree_simple() {
         let tokens = vec![
-            Token { text: "Hello".into(), start: 0, end: 5 },
-            Token { text: "world".into(), start: 6, end: 11 },
+            Token {
+                text: "Hello".into(),
+                start: 0,
+                end: 5,
+            },
+            Token {
+                text: "world".into(),
+                start: 6,
+                end: 11,
+            },
         ];
         let result = build_span_tree(&tokens);
         assert!(result.is_ok());

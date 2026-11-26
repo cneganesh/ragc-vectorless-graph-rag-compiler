@@ -22,8 +22,8 @@ pub struct SchemaRelation {
 }
 
 pub fn load_schema(path: &Path) -> Result<Schema, String> {
-    let content = std::fs::read_to_string(path)
-        .map_err(|e| format!("Failed to read schema file: {}", e))?;
+    let content =
+        std::fs::read_to_string(path).map_err(|e| format!("Failed to read schema file: {}", e))?;
     let schema = parse_yaml(&content)?;
     validate_schema(&schema)?;
     Ok(schema)
@@ -68,8 +68,6 @@ pub fn parse_yaml(content: &str) -> Result<Schema, String> {
     let mut current_rel_from = String::new();
     let mut current_rel_to = String::new();
     let mut current_rel_props: Vec<String> = Vec::new();
-    #[allow(unused_variables)]
-    let mut in_properties = false;
     let mut current_props: Vec<String> = Vec::new();
 
     for line in content.lines() {
@@ -83,26 +81,34 @@ pub fn parse_yaml(content: &str) -> Result<Schema, String> {
             current_section = "relations";
             if !current_entity.is_empty() && !schema.entities.contains_key(&current_entity) {
                 // Save last entity before switching to relations
-                schema.entities.insert(current_entity.clone(), SchemaEntity {
-                    name: current_entity.clone(),
-                    properties: std::mem::take(&mut current_props),
-                });
+                schema.entities.insert(
+                    current_entity.clone(),
+                    SchemaEntity {
+                        name: current_entity.clone(),
+                        properties: std::mem::take(&mut current_props),
+                    },
+                );
             }
             current_entity.clear();
             continue;
         }
 
         // Entity definition (e.g., "Person:" or "  Person:")
-        if current_section == "entities" && trimmed.ends_with(':') && !trimmed.starts_with("properties") {
+        if current_section == "entities"
+            && trimmed.ends_with(':')
+            && !trimmed.starts_with("properties")
+        {
             if !current_entity.is_empty() {
                 // Save previous entity
-                schema.entities.insert(current_entity.clone(), SchemaEntity {
-                    name: current_entity.clone(),
-                    properties: std::mem::take(&mut current_props),
-                });
+                schema.entities.insert(
+                    current_entity.clone(),
+                    SchemaEntity {
+                        name: current_entity.clone(),
+                        properties: std::mem::take(&mut current_props),
+                    },
+                );
             }
             current_entity = trimmed.trim_end_matches(':').to_string();
-            in_properties = false;
             continue;
         }
 
@@ -110,12 +116,10 @@ pub fn parse_yaml(content: &str) -> Result<Schema, String> {
         if current_section == "entities" && trimmed.starts_with("properties:") {
             let rest = trimmed.trim_start_matches("properties:").trim();
             if rest.starts_with('[') && rest.ends_with(']') {
-                let inner = &rest[1..rest.len()-1];
+                let inner = &rest[1..rest.len() - 1];
                 current_props = inner.split(',').map(|s| s.trim().to_string()).collect();
-                in_properties = false;
                 continue;
             } else if rest.is_empty() {
-                in_properties = true;
                 continue;
             }
         }
@@ -128,15 +132,21 @@ pub fn parse_yaml(content: &str) -> Result<Schema, String> {
         }
 
         // Relation definition — need following lines to parse from/to/properties
-        if current_section == "relations" && trimmed.ends_with(':') && !trimmed.starts_with("properties") {
+        if current_section == "relations"
+            && trimmed.ends_with(':')
+            && !trimmed.starts_with("properties")
+        {
             // Save previous relation if any
             if !current_entity.is_empty() {
-                schema.relations.insert(current_entity.clone(), SchemaRelation {
-                    name: current_entity.clone(),
-                    from_entity: current_rel_from.clone(),
-                    to_entity: current_rel_to.clone(),
-                    properties: current_rel_props.clone(),
-                });
+                schema.relations.insert(
+                    current_entity.clone(),
+                    SchemaRelation {
+                        name: current_entity.clone(),
+                        from_entity: current_rel_from.clone(),
+                        to_entity: current_rel_to.clone(),
+                        properties: current_rel_props.clone(),
+                    },
+                );
             }
             current_entity = trimmed.trim_end_matches(':').to_string();
             current_rel_from.clear();
@@ -158,7 +168,7 @@ pub fn parse_yaml(content: &str) -> Result<Schema, String> {
             if trimmed.starts_with("properties:") {
                 let rest = trimmed.trim_start_matches("properties:").trim();
                 if rest.starts_with('[') && rest.ends_with(']') {
-                    let inner = &rest[1..rest.len()-1];
+                    let inner = &rest[1..rest.len() - 1];
                     current_rel_props = inner.split(',').map(|s| s.trim().to_string()).collect();
                 }
                 continue;
@@ -169,17 +179,23 @@ pub fn parse_yaml(content: &str) -> Result<Schema, String> {
     // Save last entity if any
     if !current_entity.is_empty() {
         if current_section == "entities" {
-            schema.entities.insert(current_entity.clone(), SchemaEntity {
-                name: current_entity.clone(),
-                properties: current_props,
-            });
+            schema.entities.insert(
+                current_entity.clone(),
+                SchemaEntity {
+                    name: current_entity.clone(),
+                    properties: current_props,
+                },
+            );
         } else if current_section == "relations" {
-            schema.relations.insert(current_entity.clone(), SchemaRelation {
-                name: current_entity.clone(),
-                from_entity: current_rel_from.clone(),
-                to_entity: current_rel_to.clone(),
-                properties: current_rel_props.clone(),
-            });
+            schema.relations.insert(
+                current_entity.clone(),
+                SchemaRelation {
+                    name: current_entity.clone(),
+                    from_entity: current_rel_from.clone(),
+                    to_entity: current_rel_to.clone(),
+                    properties: current_rel_props.clone(),
+                },
+            );
         }
     }
 
@@ -242,9 +258,15 @@ relations:
         assert!(result.is_ok());
         let schema = result.unwrap();
         eprintln!("Entities: {:?}", schema.entities.keys().collect::<Vec<_>>());
-        eprintln!("Relations: {:?}", schema.relations.keys().collect::<Vec<_>>());
+        eprintln!(
+            "Relations: {:?}",
+            schema.relations.keys().collect::<Vec<_>>()
+        );
         for (name, rel) in &schema.relations {
-            eprintln!("Relation {}: from={}, to={}", name, rel.from_entity, rel.to_entity);
+            eprintln!(
+                "Relation {}: from={}, to={}",
+                name, rel.from_entity, rel.to_entity
+            );
         }
         assert!(validate_schema(&schema).is_err());
         let err = validate_schema(&schema).unwrap_err();
