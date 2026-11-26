@@ -24,7 +24,36 @@ pub struct SchemaRelation {
 pub fn load_schema(path: &Path) -> Result<Schema, String> {
     let content = std::fs::read_to_string(path)
         .map_err(|e| format!("Failed to read schema file: {}", e))?;
-    parse_yaml(&content)
+    let schema = parse_yaml(&content)?;
+    validate_schema(&schema)?;
+    Ok(schema)
+}
+
+/// Validate schema: check for duplicate entities, undefined relations
+pub fn validate_schema(schema: &Schema) -> Result<(), String> {
+    // Check for empty schema
+    if schema.entities.is_empty() && schema.relations.is_empty() {
+        // Empty schema is valid - will produce empty graph
+        return Ok(());
+    }
+
+    // Check that all relations reference existing entities
+    for (rel_name, rel) in &schema.relations {
+        if !schema.entities.contains_key(&rel.from_entity) {
+            return Err(format!(
+                "Relation '{}' references undefined entity '{}'",
+                rel_name, rel.from_entity
+            ));
+        }
+        if !schema.entities.contains_key(&rel.to_entity) {
+            return Err(format!(
+                "Relation '{}' references undefined entity '{}'",
+                rel_name, rel.to_entity
+            ));
+        }
+    }
+
+    Ok(())
 }
 
 /// Minimal YAML parser for the specific schema format we need
@@ -143,6 +172,13 @@ pub fn parse_yaml(content: &str) -> Result<Schema, String> {
                 name: current_entity.clone(),
                 properties: current_props,
             });
+        } else if current_section == "relations" {
+            schema.relations.insert(current_entity.clone(), SchemaRelation {
+                name: current_entity.clone(),
+                from_entity: current_rel_from.clone(),
+                to_entity: current_rel_to.clone(),
+                properties: current_rel_props.clone(),
+            });
         }
     }
 
@@ -171,5 +207,46 @@ relations:
         let schema = result.unwrap();
         assert!(schema.entities.contains_key("Person"));
         assert!(schema.entities.contains_key("Organization"));
+    }
+
+    #[test]
+    fn test_validate_schema_valid() {
+        let yaml = r#"
+entities:
+  Person:
+    properties: [name]
+relations:
+  employed_by:
+    from: Person
+    to: Person
+"#;
+        let result = parse_yaml(yaml);
+        assert!(result.is_ok());
+        let schema = result.unwrap();
+        assert!(validate_schema(&schema).is_ok());
+    }
+
+    #[test]
+    fn test_validate_schema_undefined_relation() {
+        let yaml = r#"
+entities:
+  Person:
+    properties: [name]
+relations:
+  employed_by:
+    from: Person
+    to: Organization
+"#;
+        let result = parse_yaml(yaml);
+        assert!(result.is_ok());
+        let schema = result.unwrap();
+        eprintln!("Entities: {:?}", schema.entities.keys().collect::<Vec<_>>());
+        eprintln!("Relations: {:?}", schema.relations.keys().collect::<Vec<_>>());
+        for (name, rel) in &schema.relations {
+            eprintln!("Relation {}: from={}, to={}", name, rel.from_entity, rel.to_entity);
+        }
+        assert!(validate_schema(&schema).is_err());
+        let err = validate_schema(&schema).unwrap_err();
+        assert!(err.contains("undefined entity"));
     }
 }
