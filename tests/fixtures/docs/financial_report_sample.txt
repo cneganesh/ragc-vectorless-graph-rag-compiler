@@ -1,0 +1,127 @@
+FINANCIAL REPORT SAMPLE - Demonstrates Traditional RAG Limitations
+
+ACME Corp is an Organization.
+JOHN Smith is a Person.
+MARY Johnson is a Person.
+The Organization ACME Corp has financial statements for the Person JOHN Smith and Person MARY Johnson.
+
+Page 1
+
+Company Financial Statements
+Fiscal Year Ended December 31, 2024
+
+CONSOLIDATED BALANCE SHEET
+(in thousands)
+
+                                              2024         2023
+    Assets:
+    Current assets:
+        Cash and cash equivalents             524,000      482,000
+        Accounts receivable                   435,000      398,000
+        Inventory                             231,000      215,000
+        Prepaid expenses                       22,500       19,800
+    Total current assets                    1,212,500    1,114,800
+
+    Non-current assets:
+        Property, plant and equipment        1,045,000      980,000
+        Intangible assets                     312,000      295,000
+    Total assets                          2,569,500    2,389,800
+
+    Liabilities and Shareholders' Equity:
+    Current liabilities:
+        Accounts payable                      189,500      167,300
+        Short-term debt                       125,000      118,500
+        Accrued expenses                       78,000       72,400
+    Total current liabilities               392,500      358,200
+
+    Long-term debt                            445,000    512,000
+    Total liabilities                       837,500      870,200
+
+    Shareholders' equity:
+        Common stock                          100,000      100,000
+        Retained earnings                     632,000      549,600
+    Total shareholders' equity            732,000      649,600
+
+    Total liabilities and equity          1,569,500    1,519,800
+
+NOTES:
+1. The company's fiscal year ended December 31, 2024.
+2. Cash and cash equivalents include $120 million in restricted cash.
+3. Inventory consists of raw materials ($145,000), work-in-progress ($56,000), and finished goods ($30,000).
+
+KEY PERFORMANCE METRICS:
+Revenue increased 8.5% from 2023 to 2024.
+Net income margin improved to 12.3%.
+Return on assets improved to 8.7%.
+Debt-to-equity ratio is 1.15 at year-end 2024.
+
+Page 2
+
+CONSOLIDATED INCOME STATEMENT
+(in thousands)
+
+                                              2024         2023
+    Revenue                                 1,580,000    1,456,000
+    Cost of goods sold                      (1,020,000)  (952,000)
+    Gross profit                             560,000      504,000
+
+    Operating expenses:
+        Selling and marketing               (125,000)    (115,000)
+        Research and development              (180,000)    (168,000)
+        General and administrative          (85,000)     (79,000)
+    Total operating expenses              (390,000)    (362,000)
+
+    Operating income                         170,000      142,000
+    Interest expense                        (45,000)     (52,000)
+    Other income (expenses)                 (5,000)      (3,000)
+    Income before tax                      120,000       87,000
+    Income tax expense                      (32,000)     (22,000)
+    Net income                               88,000       65,000
+
+FINANCIAL RATIO ANALYSIS:
+
+                            2024     2023
+    CurrentRatio:           3.09     3.11
+    QuickRatio:             1.75     1.68
+    DebtRatio:              0.53     0.57
+    ROE:                    14.3%    12.1%
+    ROA:                    8.7%     6.5%
+
+Page 3
+
+MANAGEMENT DISCUSSION AND ANALYSIS
+
+During fiscal year 2024, the company experienced significant growth across all business segments. Revenue increased by 8.5%
+compared to the prior year, driven primarily by strong demand in our European market segment, which grew 15%.
+North American revenue remained flat at 0% growth due to increased competition.
+
+Operating margin improved from 9.8% in 2023 to 10.9% in 2024, reflecting successful cost control measures and
+operational efficiency improvements. We reduced operating expenses by $28 million through automation initiatives.
+
+Cash flow from operations was $145 million in 2024, up from $118 million in 2023. Free cash flow was positive
+at $95 million after capital expenditures of $50 million, compared to $62 million in 2023.
+
+The company repurchased $30 million of common stock during 2024, bringing total shareholder returns to 18.5%.
+
+RISK FACTORS:
+
+1. Market competition in North America segment remains intense, with three major competitors increasing market share.
+2. Raw material costs remain volatile, with commodity prices fluctuating 15-20% quarterly.
+3. Currency fluctuations pose risk to European operations, with EUR/USD volatility of 8%.
+
+Page 4
+
+QUOTES FROM MANAGEMENT:
+
+CEO Statement: "We are pleased with our performance in 2024. The European expansion strategy is working, and we expect
+continued growth in that market. However, I caution that North American competition requires immediate attention."
+
+CFO Statement: "Our improved cash flow allowed us to return $30 million to shareholders through buybacks while
+maintaining strong liquidity. The working capital improvements were key to this success."
+
+INVESTOR RELATIONS CONTACT:
+John Smith, Director of Investor Relations
+Phone: +1 (555) 123-4567
+Email: investor.relations@company.com
+
+CONFIDENTIAL - FOR INTERNAL USE ONLY
