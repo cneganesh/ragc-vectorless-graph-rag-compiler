@@ -102,17 +102,8 @@ fn extract_relations(schema: &crate::schema::Schema, tokens: &[(PathBuf, Vec<Tok
 fn persist_workspace(out: &Path, store: &GraphStore, _schema: &crate::schema::Schema) -> Result<(), String> {
     fs::create_dir_all(out).map_err(|e| format!("Create dir error: {}", e))?;
 
-    let workspace_file = out.join("workspace.rag");
-    let content = format!(
-        "# Workspace\ntokens: {}\nentities: {}\nrelations: {}\nnodes: {}\nedges: {}\n",
-        store.nodes.len(),
-        store.nodes.len(),
-        store.edges.len(),
-        store.nodes.len(),
-        store.edges.len()
-    );
-
-    fs::write(&workspace_file, content).map_err(|e| format!("Write workspace error: {}", e))?;
+    // Save using the GraphStore save method (JSONL format)
+    store.save(out).map_err(|e| e)?;
 
     Ok(())
 }
