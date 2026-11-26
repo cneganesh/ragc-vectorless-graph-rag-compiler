@@ -17,5 +17,7 @@ tests/fixtures/out_chatgpt/
 tests/fixtures/out_count_test/
 tests/fixtures/out_edges_test/
 tests/fixtures/out_finance_test/
-tests/fixtures/out_finance_test/
 tests/fixtures/docs/employee_data.docx
+
+# Claude Code local files
+.superpowers/
