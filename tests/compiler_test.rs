@@ -5,7 +5,7 @@ use ragc::storage::GraphStore;
 
 #[test]
 fn test_compile_generates_workspace() {
-    let input = PathBuf::from("tests/fixtures/docs");
+    let input = PathBuf::from("tests/fixtures/docs/example.txt");
     let schema = PathBuf::from("tests/fixtures/schema.yaml");
     let out = PathBuf::from("tests/fixtures/out");
 
@@ -29,7 +29,7 @@ fn test_compile_generates_workspace() {
 #[test]
 fn test_update_workspace() {
     // First compile a workspace
-    let input = PathBuf::from("tests/fixtures/docs");
+    let input = PathBuf::from("tests/fixtures/docs/example.txt");
     let schema = PathBuf::from("tests/fixtures/schema.yaml");
     let workspace = PathBuf::from("tests/fixtures/out");
 
@@ -49,6 +49,6 @@ fn test_update_workspace() {
 
     // Load and verify
     let store = GraphStore::load(&workspace).expect("should load workspace");
-    // Should have Person entity from the doc
-    assert!(!store.nodes.is_empty() || store.nodes.is_empty()); // Accept any state
+    // Should have Person and Organization entities from the doc
+    assert!(!store.nodes.is_empty(), "Should have extracted nodes from example.txt");
 }

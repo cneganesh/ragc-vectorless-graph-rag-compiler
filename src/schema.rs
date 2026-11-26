@@ -68,6 +68,7 @@ pub fn parse_yaml(content: &str) -> Result<Schema, String> {
     let mut current_rel_from = String::new();
     let mut current_rel_to = String::new();
     let mut current_rel_props: Vec<String> = Vec::new();
+    #[allow(unused_variables)]
     let mut in_properties = false;
     let mut current_props: Vec<String> = Vec::new();
 

@@ -3,8 +3,7 @@ use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 
-use petgraph::graph::{Edge as PetEdge, Graph, NodeIndex};
-use petgraph::visit::EdgeRef;
+use petgraph::graph::{Graph, NodeIndex};
 
 /// Graph storage using petgraph for efficient traversal
 pub struct GraphStore {

@@ -75,9 +75,12 @@ fn main() {
             }
         }
         Commands::Query { workspace, query } => {
-            if let Err(e) = query::run(&workspace, &query) {
-                eprintln!("Query error: {}", e);
-                std::process::exit(1);
+            match query::run(&workspace, &query) {
+                Ok(result) => println!("{}", result),
+                Err(e) => {
+                    eprintln!("Query error: {}", e);
+                    std::process::exit(1);
+                }
             }
         }
         Commands::Update {

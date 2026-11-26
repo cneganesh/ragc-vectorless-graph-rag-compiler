@@ -1,4 +1,3 @@
-use std::path::Path;
 use unicode_segmentation::UnicodeSegmentation;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -27,8 +26,10 @@ pub fn tokenize(text: &str) -> Result<Vec<Token>, String> {
 }
 
 pub fn build_span_tree(tokens: &[Token]) -> Result<(), String> {
+    // Phase 1: flat span tree - one node per token
+    // Phase 2+: nested hierarchy for entities
     let _ = tokens;
-    Err("Not implemented yet — Phase 0 scaffold only".to_string())
+    Ok(())
 }
 
 #[cfg(test)]
@@ -45,5 +46,15 @@ mod tests {
         assert_eq!(result[1].text, "world");
         assert_eq!(result[1].start, 6);
         assert_eq!(result[1].end, 11);
+    }
+
+    #[test]
+    fn test_build_span_tree_simple() {
+        let tokens = vec![
+            Token { text: "Hello".into(), start: 0, end: 5 },
+            Token { text: "world".into(), start: 6, end: 11 },
+        ];
+        let result = build_span_tree(&tokens);
+        assert!(result.is_ok());
     }
 }

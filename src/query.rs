@@ -52,15 +52,16 @@ enum Query {
 }
 
 fn parse_query(text: &str) -> Query {
-    let text_lower = text.trim().to_lowercase();
+    let text_trimmed = text.trim();
+    let text_lower = text_trimmed.to_lowercase();
 
     // Check for explicit command patterns first
     if text_lower.starts_with("entities ") {
-        Query::Entities(text["entities ".len()..].trim().to_string())
+        Query::Entities(text_trimmed["entities ".len()..].trim().to_string())
     } else if text_lower.starts_with("neighbors ") {
-        Query::Neighbors(text["neighbors ".len()..].trim().to_string())
+        Query::Neighbors(text_trimmed["neighbors ".len()..].trim().to_string())
     } else if text_lower.starts_with("path ") {
-        let parts: Vec<&str> = text["path ".len()..].split(" -> ").collect();
+        let parts: Vec<&str> = text_trimmed["path ".len()..].split(" -> ").collect();
         if parts.len() == 2 {
             Query::Path(parts[0].trim().to_string(), parts[1].trim().to_string())
         } else {
@@ -68,30 +69,30 @@ fn parse_query(text: &str) -> Query {
         }
     } else if text_lower.starts_with("find ") || text_lower.starts_with("search ") {
         // Natural language: "find Person related to Organization"
-        parse_natural_language_query(&text_lower)
+        parse_natural_language_query(text_trimmed, &text_lower)
     } else {
-        parse_natural_language_query(&text_lower)
+        parse_natural_language_query(text_trimmed, &text_lower)
     }
 }
 
-fn parse_natural_language_query(text: &str) -> Query {
+fn parse_natural_language_query(original_text: &str, text_lower: &str) -> Query {
     // Simple keyword-based NL parsing
     // Patterns:
     // - "who works at X" -> find Person->Organization
     // - "show me all Person" -> entities Person
     // - "what is X related to" -> neighbors X
 
-    if text.contains("who") && text.contains("at") {
-        // Extract entity name after "at"
-        let parts: Vec<&str> = text.split(" at ").collect();
+    if text_lower.contains("who") && text_lower.contains("at") {
+        // Extract entity name after "at" - use original case
+        let parts: Vec<&str> = original_text.split(" at ").collect();
         if parts.len() == 2 {
             let org = parts[1].trim();
             return Query::Path("Person".to_string(), org.to_string());
         }
     }
 
-    if text.starts_with("show me all ") {
-        let rest = &text["show me all ".len()..];
+    if original_text.starts_with("show me all ") {
+        let rest = &original_text["show me all ".len()..];
         // Find " entities" or just use the word
         if let Some(pos) = rest.find(" entities") {
             let entity = &rest[..pos];
@@ -100,8 +101,8 @@ fn parse_natural_language_query(text: &str) -> Query {
         return Query::Entities(rest.to_string());
     }
 
-    if text.contains("all ") && text.contains(" entities") {
-        let parts: Vec<&str> = text.split(" all ").collect();
+    if text_lower.contains(" all ") && text_lower.contains(" entities") {
+        let parts: Vec<&str> = original_text.split(" all ").collect();
         if parts.len() == 2 {
             if let Some(entity) = parts[1].split(" entities").next() {
                 return Query::Entities(entity.to_string());
@@ -109,8 +110,9 @@ fn parse_natural_language_query(text: &str) -> Query {
         }
     }
 
-    if text.contains("related to") || text.contains("relations of") {
-        let entity = text.split("related to").nth(0).or_else(|| text.split("relations of").nth(0));
+    if text_lower.contains("related to") || text_lower.contains("relations of") {
+        let entity = original_text.split(" related to").next()
+            .or_else(|| original_text.split(" relations of").next());
         if let Some(e) = entity {
             let e = e.replace("who ", "").replace("is ", "").trim().to_string();
             if !e.is_empty() {
@@ -119,7 +121,7 @@ fn parse_natural_language_query(text: &str) -> Query {
         }
     }
 
-    Query::Unknown(text.to_string())
+    Query::Unknown(original_text.to_string())
 }
 
 #[cfg(test)]
