@@ -1,11 +1,21 @@
+pub mod binary;
+pub mod binary_loader;
 pub mod compiler;
 pub mod ingest;
+pub mod onnx_ml;
 pub mod parser;
 pub mod query;
+pub mod query_output;
 pub mod schema;
 pub mod storage;
 
+pub use binary::{compile_to_rustc, BinaryOptions};
+pub use binary_loader::CompiledWorkspace;
 pub use compiler::{compile, update};
-pub use ingest::{ingest_csv, ingest_pdf, ingest_sql, ingest_text};
+pub use ingest::{ingest_csv, ingest_office, ingest_pdf, ingest_sql, ingest_text};
+pub use onnx_ml::{ExtractedEntity, ExtractedRelation, MlConfig, MlSession, PropertyExtractor};
 pub use parser::{build_span_tree, tokenize, Token};
+pub use query::{parse_query, run, run_with_count, Query};
+pub use query_output::{format_edges, format_nodes, format_paths, OutputFormat};
 pub use schema::{load_schema, parse_yaml, Schema};
+pub use storage::{Edge, EdgeData, GraphStore, Node, NodeData, NodeIndex};

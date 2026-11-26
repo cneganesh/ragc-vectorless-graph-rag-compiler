@@ -2,8 +2,32 @@ use std::fs;
 use std::path::Path;
 
 pub fn ingest_text(path: &Path) -> Result<String, String> {
-    fs::read_to_string(path)
-        .map_err(|e| format!("Failed to read text file: {}", e))
+    fs::read_to_string(path).map_err(|e| format!("Failed to read text file: {}", e))
+}
+
+/// Extract text from Office documents (DOCX, XLSX, PPTX, DOC, XLS, PPT)
+pub fn ingest_office(path: &Path) -> Result<String, String> {
+    use office_oxide::Document;
+
+    let doc = Document::open(path).map_err(|e| format!("Failed to open Office document: {}", e))?;
+
+    let mut text = String::new();
+
+    // Get plain text
+    text.push_str(&doc.plain_text());
+    text.push('\n');
+
+    // Get markdown representation (includes formatting)
+    let markdown = doc
+        .to_markdown()
+        .map_err(|e| format!("Failed to extract markdown: {}", e))?;
+
+    if !markdown.is_empty() && markdown != text {
+        text.push_str("\n--- Markdown ---\n");
+        text.push_str(&markdown);
+    }
+
+    Ok(text)
 }
 
 pub fn ingest_pdf(path: &Path) -> Result<String, String> {
@@ -30,9 +54,12 @@ fn try_pdfium_extraction(path: &Path) -> Result<String, String> {
     // Initialize pdfium - try to use system library first
     let pdfium = Pdfium::new(
         Pdfium::bind_to_system_library()
-            .or_else(|_| Pdfium::bind_to_library(Pdfium::pdfium_platform_library_name_at_path("./")))
-            .map_err(|e| format!("Failed to initialize pdfium: {:?}", e))?
-    ).map_err(|e| format!("Failed to create pdfium instance: {:?}", e))?;
+            .or_else(|_| {
+                Pdfium::bind_to_library(Pdfium::pdfium_platform_library_name_at_path("./"))
+            })
+            .map_err(|e| format!("Failed to initialize pdfium: {:?}", e))?,
+    )
+    .map_err(|e| format!("Failed to create pdfium instance: {:?}", e))?;
 
     // Load the PDF document
     let document = pdfium
@@ -116,8 +143,8 @@ fn extract_text_from_page_object(obj: &lopdf::Object, text: &mut String) {
 }
 
 pub fn ingest_csv(path: &Path) -> Result<String, String> {
-    let content = std::fs::read_to_string(path)
-        .map_err(|e| format!("Failed to read CSV file: {}", e))?;
+    let content =
+        std::fs::read_to_string(path).map_err(|e| format!("Failed to read CSV file: {}", e))?;
 
     if content.trim().is_empty() {
         return Ok(String::new());
@@ -137,7 +164,8 @@ fn parse_csv_content(csv: &str) -> Result<String, String> {
     let mut output = String::new();
 
     // Get headers
-    let headers = reader.headers()
+    let headers = reader
+        .headers()
         .map_err(|e| format!("Failed to read CSV headers: {}", e))?;
 
     let header_vec: Vec<String> = headers.iter().map(|s| s.to_string()).collect();
@@ -175,8 +203,8 @@ fn parse_csv_content(csv: &str) -> Result<String, String> {
 }
 
 pub fn ingest_sql(path: &Path) -> Result<String, String> {
-    let content = std::fs::read_to_string(path)
-        .map_err(|e| format!("Failed to read SQL file: {}", e))?;
+    let content =
+        std::fs::read_to_string(path).map_err(|e| format!("Failed to read SQL file: {}", e))?;
 
     if content.trim().is_empty() {
         return Ok(String::new());
@@ -190,14 +218,18 @@ fn parse_sql_content(sql: &str) -> Result<String, String> {
     use sqlparser::parser::Parser;
 
     let dialect = PostgreSqlDialect {};
-    let ast = Parser::parse_sql(&dialect, sql)
-        .map_err(|e| format!("SQL parse error: {}", e))?;
+    let ast = Parser::parse_sql(&dialect, sql).map_err(|e| format!("SQL parse error: {}", e))?;
 
     let mut output = String::new();
 
     for statement in ast {
         match statement {
-            sqlparser::ast::Statement::CreateTable { name, columns, constraints, .. } => {
+            sqlparser::ast::Statement::CreateTable {
+                name,
+                columns,
+                constraints,
+                ..
+            } => {
                 output.push_str(&format!("TABLE {}\n", name));
                 for col in columns {
                     output.push_str(&format!("  COLUMN {} {}\n", col.name, col.data_type));
@@ -210,7 +242,11 @@ fn parse_sql_content(sql: &str) -> Result<String, String> {
                     output.push_str(&format!("  CONSTRAINT {:?}\n", constraint));
                 }
             }
-            sqlparser::ast::Statement::Insert { table_name, columns, .. } => {
+            sqlparser::ast::Statement::Insert {
+                table_name,
+                columns,
+                ..
+            } => {
                 output.push_str(&format!("INSERT INTO {}\n", table_name));
                 // columns is Vec<Ident>, not Option
                 for col in columns {

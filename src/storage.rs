@@ -5,6 +5,9 @@ use std::path::Path;
 
 use petgraph::graph::{Graph, NodeIndex};
 
+/// Re-export NodeIndex for external use
+pub use petgraph::graph::NodeIndex;
+
 /// Graph storage using petgraph for efficient traversal
 pub struct GraphStore {
     pub nodes: HashMap<String, Node>,
@@ -12,7 +15,7 @@ pub struct GraphStore {
     /// petgraph representation for efficient traversal
     pub graph: Graph<NodeData, EdgeData>,
     /// Map from node ID to petgraph NodeIndex
-    node_indices: HashMap<String, NodeIndex>,
+    pub node_indices: HashMap<String, NodeIndex>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -83,20 +86,26 @@ impl GraphStore {
         // Add to petgraph
         let from_idx = *self.node_indices.get(from).unwrap_or(&NodeIndex::new(0));
         let to_idx = *self.node_indices.get(to).unwrap_or(&NodeIndex::new(0));
-        self.graph.add_edge(from_idx, to_idx, EdgeData {
-            label: label.to_string(),
-            weight: 1.0,
-        });
+        self.graph.add_edge(
+            from_idx,
+            to_idx,
+            EdgeData {
+                label: label.to_string(),
+                weight: 1.0,
+            },
+        );
     }
 
     /// Get neighbors of a node by ID
     pub fn neighbors(&self, id: &str) -> Vec<(String, String)> {
         match self.node_indices.get(id) {
-            Some(&idx) => self.graph
+            Some(&idx) => self
+                .graph
                 .neighbors(idx)
                 .map(|neighbor| {
                     let node = &self.graph[neighbor];
-                    let (label, weight) = self.graph
+                    let (label, _weight) = self
+                        .graph
                         .edge_weight(self.graph.find_edge(idx, neighbor).unwrap())
                         .map(|e| (e.label.clone(), e.weight))
                         .unwrap_or_default();
@@ -120,9 +129,8 @@ impl GraphStore {
             move |i| i == to_idx,
             |_| 1.0,
             |_| 0.0,
-        ).map(|(_, path)| {
-            path.iter().map(|&i| self.graph[i].id.clone()).collect()
-        })
+        )
+        .map(|(_, path)| path.iter().map(|&i| self.graph[i].id.clone()).collect())
     }
 
     /// Get all entities (nodes by label type)
@@ -182,7 +190,10 @@ impl GraphStore {
                     store.nodes.insert(id.clone(), node);
 
                     // Also add to petgraph
-                    let idx = store.graph.add_node(NodeData { id: id.clone(), label });
+                    let idx = store.graph.add_node(NodeData {
+                        id: id.clone(),
+                        label,
+                    });
                     store.node_indices.insert(id, idx);
                 }
             }
@@ -196,13 +207,20 @@ impl GraphStore {
                 let line = line.map_err(|e| e.to_string())?;
                 if !line.is_empty() {
                     let edge: Edge = serde_json::from_str(&line).map_err(|e| e.to_string())?;
-                    let (from, to, label, weight) = (edge.from.clone(), edge.to.clone(), edge.label.clone(), edge.weight);
+                    let (from, to, label, weight) = (
+                        edge.from.clone(),
+                        edge.to.clone(),
+                        edge.label.clone(),
+                        edge.weight,
+                    );
                     store.edges.push(edge);
 
                     // Also add to petgraph
                     let from_idx = *store.node_indices.get(&from).unwrap_or(&NodeIndex::new(0));
                     let to_idx = *store.node_indices.get(&to).unwrap_or(&NodeIndex::new(0));
-                    store.graph.add_edge(from_idx, to_idx, EdgeData { label, weight });
+                    store
+                        .graph
+                        .add_edge(from_idx, to_idx, EdgeData { label, weight });
                 }
             }
         }
