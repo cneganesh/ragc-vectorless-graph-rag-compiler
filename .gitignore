@@ -9,3 +9,13 @@ Cargo.lock
 *.sln
 *.swp
 *.DS_Store
+
+# Test outputs (generated files)
+tests/fixtures/out/
+tests/fixtures/out2/
+tests/fixtures/out_chatgpt/
+tests/fixtures/out_count_test/
+tests/fixtures/out_edges_test/
+tests/fixtures/out_finance_test/
+tests/fixtures/out_finance_test/
+tests/fixtures/docs/employee_data.docx
