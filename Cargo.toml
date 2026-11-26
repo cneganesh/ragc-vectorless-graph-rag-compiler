@@ -5,12 +5,13 @@ edition = "2021"
 description = "Zero-LLM knowledge-graph RAG compiler written in Rust"
 default-run = "ragc"
 
+[lib]
+name = "ragc"
+path = "src/lib.rs"
+
 [dependencies]
 # CLI
 clap = { version = "4.5", features = ["derive", "help", "usage"] }
-
-# Schema
-serde = { version = "1.0" }
 
 # Graph core
 petgraph = "0.6"
@@ -21,8 +22,6 @@ unicode-segmentation = "1.11"
 # Logging
 log = "0.4"
 env_logger = "0.11"
-
-# Note: serde_yaml requires regex which pulls in windows-sys. We'll handle YAML parsing manually for now.
 
 [dev-dependencies]
 tempfile = "3.12"
