@@ -1,0 +1,3 @@
+Alice is a Person who works at Acme Corp, an Organization.
+Bob is also a Person employed by MegaCorp, another Organization.
+Charlie is a Person who works at Acme Corp, which is an Organization.
