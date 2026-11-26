@@ -1,8 +1,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::ingest::{ingest_csv, ingest_pdf, ingest_sql, ingest_text};
 use crate::parser::{tokenize, Token};
-use crate::schema::{load_schema, SchemaEntity, SchemaRelation};
+use crate::schema::load_schema;
 use crate::storage::{Edge, GraphStore, Node};
 
 pub fn compile(input: &Path, schema_path: &Path, out: &Path) -> Result<(), String> {
@@ -14,7 +15,7 @@ pub fn compile(input: &Path, schema_path: &Path, out: &Path) -> Result<(), Strin
     let mut all_tokens: Vec<(PathBuf, Vec<Token>)> = Vec::new();
 
     for file in &doc_files {
-        let content = fs::read_to_string(file).map_err(|e| format!("Read error: {}", e))?;
+        let content = load_file_content(file)?;
         let tokens = tokenize(&content).map_err(|e| format!("Tokenize error: {}", e))?;
         all_tokens.push((file.clone(), tokens));
     }
@@ -54,13 +55,39 @@ fn collect_doc_files(input: &Path) -> Result<Vec<PathBuf>, String> {
         if path.is_file() {
             if let Some(ext) = path.extension() {
                 let ext = ext.to_string_lossy().to_lowercase();
-                if matches!(ext.as_str(), "txt" | "md" | "pdf" | "csv" | "json") {
+                if matches!(ext.as_str(), "txt" | "md" | "pdf" | "csv" | "json" | "sql") {
                     files.push(path);
                 }
             }
         }
     }
     Ok(files)
+}
+
+/// Load file content based on file type - uses appropriate ingest function
+/// PDFs that cannot be extracted will return empty string (graceful fallback)
+fn load_file_content(path: &Path) -> Result<String, String> {
+    let ext = path.extension()
+        .and_then(|e| e.to_str())
+        .map(|s| s.to_lowercase());
+
+    match ext.as_deref() {
+        Some("pdf") => {
+            // Try PDF extraction, but return empty string on failure
+            // This allows compilation to proceed with other files
+            match ingest_pdf(path) {
+                Ok(content) => Ok(content),
+                Err(e) => {
+                    eprintln!("Warning: Could not extract PDF {:?}: {}. Skipping.", path, e);
+                    Ok(String::new()) // Return empty string to continue compilation
+                }
+            }
+        }
+        Some("csv") => ingest_csv(path),
+        Some("sql") => ingest_sql(path),
+        Some("txt") | Some("md") | Some("json") | None => ingest_text(path),
+        _ => Err(format!("Unknown file type: {:?}", path)),
+    }
 }
 
 fn extract_entities(schema: &crate::schema::Schema, tokens: &[Token], store: &mut GraphStore, source: &Path) -> Result<(), String> {
@@ -130,7 +157,7 @@ pub fn update(input: &Path, workspace: &Path, out: Option<&Path>) -> Result<(), 
     let mut all_tokens: Vec<(PathBuf, Vec<Token>)> = Vec::new();
 
     for file in &doc_files {
-        let content = fs::read_to_string(file).map_err(|e| format!("Read error: {}", e))?;
+        let content = load_file_content(file)?;
         let tokens = tokenize(&content).map_err(|e| format!("Tokenize error: {}", e))?;
         all_tokens.push((file.clone(), tokens));
     }
