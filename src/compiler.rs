@@ -5,9 +5,9 @@ use crate::parser::{tokenize, Token};
 use crate::schema::{load_schema, SchemaEntity, SchemaRelation};
 use crate::storage::{Edge, GraphStore, Node};
 
-pub fn compile(input: &Path, schema: &Path, out: &Path) -> Result<(), String> {
+pub fn compile(input: &Path, schema_path: &Path, out: &Path) -> Result<(), String> {
     // Pass 0: load schema
-    let schema = load_schema(schema).map_err(|e| format!("Schema error: {}", e))?;
+    let schema = load_schema(schema_path).map_err(|e| format!("Schema error: {}", e))?;
 
     // Pass 1: token tree
     let doc_files = collect_doc_files(input)?;
@@ -32,6 +32,12 @@ pub fn compile(input: &Path, schema: &Path, out: &Path) -> Result<(), String> {
 
     // Pass 6: persist
     persist_workspace(out, &store, &schema)?;
+
+    // Copy schema to workspace for later update operations
+    let original_schema = fs::read_to_string(schema_path)
+        .map_err(|e| format!("Failed to read original schema: {}", e))?;
+    fs::write(out.join("schema.yaml"), original_schema)
+        .map_err(|e| format!("Failed to write schema.yaml: {}", e))?;
 
     Ok(())
 }
@@ -110,5 +116,35 @@ fn persist_workspace(out: &Path, store: &GraphStore, _schema: &crate::schema::Sc
 
 pub fn update(input: &Path, workspace: &Path, out: Option<&Path>) -> Result<(), String> {
     let out = out.unwrap_or(workspace);
-    compile(input, &workspace.join("schema.yaml"), out)
+
+    // Load existing workspace
+    let mut store = GraphStore::load(workspace)
+        .map_err(|e| format!("Failed to load existing workspace: {}", e))?;
+
+    // Load schema from workspace
+    let schema = load_schema(&workspace.join("schema.yaml"))
+        .map_err(|e| format!("Failed to load schema: {}", e))?;
+
+    // Collect new documents
+    let doc_files = collect_doc_files(input)?;
+    let mut all_tokens: Vec<(PathBuf, Vec<Token>)> = Vec::new();
+
+    for file in &doc_files {
+        let content = fs::read_to_string(file).map_err(|e| format!("Read error: {}", e))?;
+        let tokens = tokenize(&content).map_err(|e| format!("Tokenize error: {}", e))?;
+        all_tokens.push((file.clone(), tokens));
+    }
+
+    // Extract new entities (don't overwrite existing)
+    for (file, tokens) in &all_tokens {
+        extract_entities(&schema, &tokens, &mut store, file)?;
+    }
+
+    // Extract new relations
+    extract_relations(&schema, &all_tokens, &mut store)?;
+
+    // Save updated workspace
+    store.save(out).map_err(|e| e)?;
+
+    Ok(())
 }
