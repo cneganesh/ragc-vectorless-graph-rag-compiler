@@ -52,22 +52,74 @@ enum Query {
 }
 
 fn parse_query(text: &str) -> Query {
-    let text = text.trim().to_lowercase();
+    let text_lower = text.trim().to_lowercase();
 
-    if text.starts_with("entities ") {
+    // Check for explicit command patterns first
+    if text_lower.starts_with("entities ") {
         Query::Entities(text["entities ".len()..].trim().to_string())
-    } else if text.starts_with("neighbors ") {
+    } else if text_lower.starts_with("neighbors ") {
         Query::Neighbors(text["neighbors ".len()..].trim().to_string())
-    } else if text.starts_with("path ") {
+    } else if text_lower.starts_with("path ") {
         let parts: Vec<&str> = text["path ".len()..].split(" -> ").collect();
         if parts.len() == 2 {
             Query::Path(parts[0].trim().to_string(), parts[1].trim().to_string())
         } else {
-            Query::Unknown(text)
+            Query::Unknown(text.to_string())
         }
+    } else if text_lower.starts_with("find ") || text_lower.starts_with("search ") {
+        // Natural language: "find Person related to Organization"
+        parse_natural_language_query(&text_lower)
     } else {
-        Query::Unknown(text)
+        parse_natural_language_query(&text_lower)
     }
+}
+
+fn parse_natural_language_query(text: &str) -> Query {
+    // Simple keyword-based NL parsing
+    // Patterns:
+    // - "who works at X" -> find Person->Organization
+    // - "show me all Person" -> entities Person
+    // - "what is X related to" -> neighbors X
+
+    if text.contains("who") && text.contains("at") {
+        // Extract entity name after "at"
+        let parts: Vec<&str> = text.split(" at ").collect();
+        if parts.len() == 2 {
+            let org = parts[1].trim();
+            return Query::Path("Person".to_string(), org.to_string());
+        }
+    }
+
+    if text.starts_with("show me all ") {
+        let rest = &text["show me all ".len()..];
+        // Find " entities" or just use the word
+        if let Some(pos) = rest.find(" entities") {
+            let entity = &rest[..pos];
+            return Query::Entities(entity.to_string());
+        }
+        return Query::Entities(rest.to_string());
+    }
+
+    if text.contains("all ") && text.contains(" entities") {
+        let parts: Vec<&str> = text.split(" all ").collect();
+        if parts.len() == 2 {
+            if let Some(entity) = parts[1].split(" entities").next() {
+                return Query::Entities(entity.to_string());
+            }
+        }
+    }
+
+    if text.contains("related to") || text.contains("relations of") {
+        let entity = text.split("related to").nth(0).or_else(|| text.split("relations of").nth(0));
+        if let Some(e) = entity {
+            let e = e.replace("who ", "").replace("is ", "").trim().to_string();
+            if !e.is_empty() {
+                return Query::Neighbors(e);
+            }
+        }
+    }
+
+    Query::Unknown(text.to_string())
 }
 
 #[cfg(test)]
@@ -93,5 +145,17 @@ mod tests {
     fn test_parse_query_path() {
         let q = parse_query("path Person_Alice -> Organization_Acme");
         assert!(matches!(q, Query::Path(ref a, ref b) if a.to_lowercase() == "person_alice" && b.to_lowercase() == "organization_acme"));
+    }
+
+    #[test]
+    fn test_parse_natural_language_query() {
+        // Test natural language patterns
+        let q = parse_query("who works at Acme");
+        eprintln!("Query: {:?}", q);
+        assert!(matches!(q, Query::Path(_, _)), "NL query 'who works at Acme' should become a path query");
+
+        let q = parse_query("show me all Person entities");
+        eprintln!("Query: {:?}", q);
+        assert!(matches!(q, Query::Entities(ref s) if s.to_lowercase() == "person"), "NL query should extract entity type");
     }
 }
