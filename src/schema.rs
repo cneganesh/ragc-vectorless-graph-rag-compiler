@@ -35,7 +35,10 @@ pub fn parse_yaml(content: &str) -> Result<Schema, String> {
     };
 
     let mut current_section = "";
-    let mut current_entity = "";
+    let mut current_entity = String::new();
+    let mut current_rel_from = String::new();
+    let mut current_rel_to = String::new();
+    let mut current_rel_props: Vec<String> = Vec::new();
     let mut in_properties = false;
     let mut current_props: Vec<String> = Vec::new();
 
@@ -68,15 +71,23 @@ pub fn parse_yaml(content: &str) -> Result<Schema, String> {
                     properties: std::mem::take(&mut current_props),
                 });
             }
-            current_entity = trimmed.trim_end(':').to_string();
+            current_entity = trimmed.trim_end_matches(':').to_string();
             in_properties = false;
             continue;
         }
 
-        // Properties list
+        // Properties list (inline: properties: [name, age] or block: properties:\n  - name)
         if current_section == "entities" && trimmed.starts_with("properties:") {
-            in_properties = true;
-            continue;
+            let rest = trimmed.trim_start_matches("properties:").trim();
+            if rest.starts_with('[') && rest.ends_with(']') {
+                let inner = &rest[1..rest.len()-1];
+                current_props = inner.split(',').map(|s| s.trim().to_string()).collect();
+                in_properties = false;
+                continue;
+            } else if rest.is_empty() {
+                in_properties = true;
+                continue;
+            }
         }
 
         // Property items (e.g., "  - name" or "    - name")
@@ -86,37 +97,50 @@ pub fn parse_yaml(content: &str) -> Result<Schema, String> {
             continue;
         }
 
-        // Relation definition
-        if current_section == "relations" && trimmed.ends_with(':') {
-            // Read next lines for from, to, properties
-            let rel_name = trimmed.trim_end(':').to_string();
-            let mut rel_from = String::new();
-            let mut rel_to = String::new();
-            let mut rel_props: Vec<String> = Vec::new();
+        // Relation definition — need following lines to parse from/to/properties
+        if current_section == "relations" && trimmed.ends_with(':') && !trimmed.starts_with("properties") {
+            // Save previous relation if any
+            if !current_entity.is_empty() {
+                schema.relations.insert(current_entity.clone(), SchemaRelation {
+                    name: current_entity.clone(),
+                    from_entity: current_rel_from.clone(),
+                    to_entity: current_rel_to.clone(),
+                    properties: current_rel_props.clone(),
+                });
+            }
+            current_entity = trimmed.trim_end_matches(':').to_string();
+            current_rel_from.clear();
+            current_rel_to.clear();
+            current_rel_props.clear();
+            continue;
+        }
 
-            // Simple state machine for relation parsing
-            // This handles format like:
-            //   knows:
-            //     from: Person
-            //     to: Person
-            //     properties: [works_with, reports_to]
-
-            // For now, just add the relation with default values
-            schema.relations.insert(rel_name, SchemaRelation {
-                name: rel_name,
-                from_entity: "Unknown".to_string(),
-                to_entity: "Unknown".to_string(),
-                properties: rel_props,
-            });
-            current_entity.clear();
+        // Relation fields: from, to, properties
+        if current_section == "relations" && !current_entity.is_empty() {
+            if let Some(rest) = trimmed.strip_prefix("from:") {
+                current_rel_from = rest.trim().to_string();
+                continue;
+            }
+            if let Some(rest) = trimmed.strip_prefix("to:") {
+                current_rel_to = rest.trim().to_string();
+                continue;
+            }
+            if trimmed.starts_with("properties:") {
+                let rest = trimmed.trim_start_matches("properties:").trim();
+                if rest.starts_with('[') && rest.ends_with(']') {
+                    let inner = &rest[1..rest.len()-1];
+                    current_rel_props = inner.split(',').map(|s| s.trim().to_string()).collect();
+                }
+                continue;
+            }
         }
     }
 
     // Save last entity if any
     if !current_entity.is_empty() {
         if current_section == "entities" {
-            schema.entities.insert(current_entity, SchemaEntity {
-                name: current_entity,
+            schema.entities.insert(current_entity.clone(), SchemaEntity {
+                name: current_entity.clone(),
                 properties: current_props,
             });
         }
