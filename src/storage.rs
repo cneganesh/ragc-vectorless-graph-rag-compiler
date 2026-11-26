@@ -1,4 +1,7 @@
 use std::collections::HashMap;
+use std::fs::{self, File};
+use std::io::{BufRead, BufReader, Write};
+use std::path::Path;
 
 use petgraph::graph::{Edge as PetEdge, Graph, NodeIndex};
 use petgraph::visit::EdgeRef;
@@ -13,14 +16,14 @@ pub struct GraphStore {
     node_indices: HashMap<String, NodeIndex>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Node {
     pub id: String,
     pub label: String,
     pub properties: HashMap<String, String>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Edge {
     pub from: String,
     pub to: String,
@@ -132,5 +135,79 @@ impl GraphStore {
 impl Default for GraphStore {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl GraphStore {
+    /// Save workspace to .rag directory in JSONL format
+    pub fn save(&self, workspace: &Path) -> Result<(), String> {
+        fs::create_dir_all(workspace).map_err(|e| e.to_string())?;
+
+        // Write nodes.jsonl
+        let nodes_file = workspace.join("nodes.jsonl");
+        let mut nodes_out = File::create(&nodes_file).map_err(|e| e.to_string())?;
+        for node in self.nodes.values() {
+            let line = serde_json::to_string(node).map_err(|e| e.to_string())?;
+            writeln!(nodes_out, "{}", line).map_err(|e| e.to_string())?;
+        }
+
+        // Write edges.jsonl
+        let edges_file = workspace.join("edges.jsonl");
+        let mut edges_out = File::create(&edges_file).map_err(|e| e.to_string())?;
+        for edge in &self.edges {
+            let line = serde_json::to_string(edge).map_err(|e| e.to_string())?;
+            writeln!(edges_out, "{}", line).map_err(|e| e.to_string())?;
+        }
+
+        Ok(())
+    }
+
+    /// Load workspace from .rag directory in JSONL format
+    pub fn load(workspace: &Path) -> Result<Self, String> {
+        if !workspace.exists() {
+            return Err(format!("Workspace not found: {:?}", workspace));
+        }
+
+        let mut store = Self::new();
+
+        // Load nodes
+        let nodes_file = workspace.join("nodes.jsonl");
+        if nodes_file.exists() {
+            let file = File::open(&nodes_file).map_err(|e| e.to_string())?;
+            for line in BufReader::new(file).lines() {
+                let line = line.map_err(|e| e.to_string())?;
+                if !line.is_empty() {
+                    let node: Node = serde_json::from_str(&line).map_err(|e| e.to_string())?;
+                    let id = node.id.clone();
+                    let label = node.label.clone();
+                    store.nodes.insert(id.clone(), node);
+
+                    // Also add to petgraph
+                    let idx = store.graph.add_node(NodeData { id: id.clone(), label });
+                    store.node_indices.insert(id, idx);
+                }
+            }
+        }
+
+        // Load edges
+        let edges_file = workspace.join("edges.jsonl");
+        if edges_file.exists() {
+            let file = File::open(&edges_file).map_err(|e| e.to_string())?;
+            for line in BufReader::new(file).lines() {
+                let line = line.map_err(|e| e.to_string())?;
+                if !line.is_empty() {
+                    let edge: Edge = serde_json::from_str(&line).map_err(|e| e.to_string())?;
+                    let (from, to, label, weight) = (edge.from.clone(), edge.to.clone(), edge.label.clone(), edge.weight);
+                    store.edges.push(edge);
+
+                    // Also add to petgraph
+                    let from_idx = *store.node_indices.get(&from).unwrap_or(&NodeIndex::new(0));
+                    let to_idx = *store.node_indices.get(&to).unwrap_or(&NodeIndex::new(0));
+                    store.graph.add_edge(from_idx, to_idx, EdgeData { label, weight });
+                }
+            }
+        }
+
+        Ok(store)
     }
 }
