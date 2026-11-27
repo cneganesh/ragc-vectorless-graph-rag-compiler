@@ -1,0 +1,521 @@
+{
+  "entities": [
+    "Stock Board",
+    "Blue Queue",
+    "Green Queue",
+    "Receipt Desk",
+    "Harbor Queue",
+    "Tax Portal",
+    "Catalog Console",
+    "Archive Queue",
+    "Manual Review",
+    "Inventory Gateway",
+    "Inventory Gateway EU",
+    "Legacy Console",
+    "Batch Reader",
+    "Data Mirror",
+    "Build Queue"
+  ],
+  "teams": [
+    "Delta Support",
+    "North Support",
+    "Fiscal Ops",
+    "Records Team",
+    "Storage Operations"
+  ],
+  "documents": [
+    {
+      "id": "route-stock-old",
+      "source": "stock-route",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "Stock Board routes events to Blue Queue."
+    },
+    {
+      "id": "route-stock-new",
+      "source": "stock-route",
+      "effective_at": 200,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "Events from Stock Board are sent to Green Queue."
+    },
+    {
+      "id": "owner-green",
+      "source": "green-owner",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "For Green Queue incidents, page the Delta Support on-call rotation."
+    },
+    {
+      "id": "owner-blue",
+      "source": "blue-owner",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "The on-call team for Blue Queue is North Support."
+    },
+    {
+      "id": "route-receipt",
+      "source": "receipt-route",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "Receipt Desk publishes its events to Harbor Queue."
+    },
+    {
+      "id": "owner-harbor",
+      "source": "harbor-owner",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "Delta Support is the on-call team for Harbor Queue."
+    },
+    {
+      "id": "owner-tax",
+      "source": "tax-owner",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "The on-call team for Tax Portal is Fiscal Ops."
+    },
+    {
+      "id": "owner-tax-alt",
+      "source": "tax-secondary",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "leads"
+      ],
+      "text": "For Tax Portal incidents, page the North Support on-call rotation."
+    },
+    {
+      "id": "route-catalog",
+      "source": "catalog-route",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "Events from Catalog Console are sent to Archive Queue."
+    },
+    {
+      "id": "owner-archive-expiring",
+      "source": "archive-owner",
+      "effective_at": 100,
+      "expires_at": 230,
+      "audience": [
+        "staff"
+      ],
+      "text": "North Support is the on-call team for Archive Queue."
+    },
+    {
+      "id": "owner-archive-future",
+      "source": "archive-owner",
+      "effective_at": 300,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "For Archive Queue incidents, page the Records Team on-call rotation."
+    },
+    {
+      "id": "owner-manual-review",
+      "source": "review-owner",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "review"
+      ],
+      "text": "Records Team is the on-call team for Manual Review."
+    },
+    {
+      "id": "owner-inventory",
+      "source": "inventory-owner",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "The on-call team for Inventory Gateway is Delta Support."
+    },
+    {
+      "id": "route-inventory",
+      "source": "inventory-route",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "Inventory Gateway routes events to Green Queue."
+    },
+    {
+      "id": "negated",
+      "source": "negated",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "Legacy Console does not publish its events to Harbor Queue."
+    },
+    {
+      "id": "conditional",
+      "source": "conditional",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "If migration is approved, Events from Legacy Console are sent to Blue Queue."
+    },
+    {
+      "id": "mention-only",
+      "source": "mention-only",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "Harbor Queue owns the offset counters for Batch Reader. Fiscal Ops is copied on monthly delivery reports."
+    },
+    {
+      "id": "unseen-variant",
+      "source": "unseen-variant",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "When Data Mirror breaks, start with the Storage Operations pager."
+    },
+    {
+      "id": "non-allowlisted-contact",
+      "source": "unlisted",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "For Build Queue incidents, page the a supervisor on-call rotation."
+    },
+    {
+      "id": "destination-dependency",
+      "source": "partial-chain",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "Events from Batch Reader are sent to Build Queue."
+    }
+  ],
+  "questions": [
+    {
+      "id": "strict-owner",
+      "operation": "owner",
+      "entity": "Blue Queue",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "explicit",
+      "answer": "North Support",
+      "evidence": [
+        "owner-blue"
+      ]
+    },
+    {
+      "id": "strict-route",
+      "operation": "destination",
+      "entity": "Inventory Gateway",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "explicit",
+      "answer": "Green Queue",
+      "evidence": [
+        "route-inventory"
+      ]
+    },
+    {
+      "id": "strict-historical",
+      "operation": "destination",
+      "entity": "Stock Board",
+      "as_of": 199,
+      "groups": [
+        "staff"
+      ],
+      "kind": "explicit",
+      "answer": "Blue Queue",
+      "evidence": [
+        "route-stock-old"
+      ]
+    },
+    {
+      "id": "strict-private-conflict-hidden",
+      "operation": "owner",
+      "entity": "Tax Portal",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "explicit",
+      "answer": "Fiscal Ops",
+      "evidence": [
+        "owner-tax"
+      ]
+    },
+    {
+      "id": "paraphrase-route",
+      "operation": "destination",
+      "entity": "Stock Board",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "paraphrase",
+      "answer": "Green Queue",
+      "evidence": [
+        "route-stock-new"
+      ]
+    },
+    {
+      "id": "paraphrase-owner",
+      "operation": "owner",
+      "entity": "Green Queue",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "paraphrase",
+      "answer": "Delta Support",
+      "evidence": [
+        "owner-green"
+      ]
+    },
+    {
+      "id": "paraphrase-two-document",
+      "operation": "downstream_owner",
+      "entity": "Receipt Desk",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "paraphrase",
+      "answer": "Delta Support",
+      "evidence": [
+        "route-receipt",
+        "owner-harbor"
+      ]
+    },
+    {
+      "id": "paraphrase-mixed-chain",
+      "operation": "downstream_owner",
+      "entity": "Inventory Gateway",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "paraphrase",
+      "answer": "Delta Support",
+      "evidence": [
+        "route-inventory",
+        "owner-green"
+      ]
+    },
+    {
+      "id": "paraphrase-authorized",
+      "operation": "owner",
+      "entity": "Manual Review",
+      "as_of": 220,
+      "groups": [
+        "review"
+      ],
+      "kind": "paraphrase",
+      "answer": "Records Team",
+      "evidence": [
+        "owner-manual-review"
+      ]
+    },
+    {
+      "id": "paraphrase-activation",
+      "operation": "owner",
+      "entity": "Archive Queue",
+      "as_of": 300,
+      "groups": [
+        "staff"
+      ],
+      "kind": "paraphrase",
+      "answer": "Records Team",
+      "evidence": [
+        "owner-archive-future"
+      ]
+    },
+    {
+      "id": "paraphrase-route-second-form",
+      "operation": "destination",
+      "entity": "Receipt Desk",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "paraphrase",
+      "answer": "Harbor Queue",
+      "evidence": [
+        "route-receipt"
+      ]
+    },
+    {
+      "id": "paraphrase-unseen",
+      "operation": "owner",
+      "entity": "Data Mirror",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "paraphrase",
+      "answer": "Storage Operations",
+      "evidence": [
+        "unseen-variant"
+      ]
+    },
+    {
+      "id": "conflict",
+      "operation": "owner",
+      "entity": "Tax Portal",
+      "as_of": 220,
+      "groups": [
+        "staff",
+        "leads"
+      ],
+      "kind": "unsupported",
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "restricted",
+      "operation": "owner",
+      "entity": "Manual Review",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "unsupported",
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "expired",
+      "operation": "owner",
+      "entity": "Archive Queue",
+      "as_of": 230,
+      "groups": [
+        "staff"
+      ],
+      "kind": "unsupported",
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "missing-link",
+      "operation": "downstream_owner",
+      "entity": "Batch Reader",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "unsupported",
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "near-entity",
+      "operation": "owner",
+      "entity": "Inventory Gateway EU",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "unsupported",
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "reversed-route",
+      "operation": "destination",
+      "entity": "Green Queue",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "unsupported",
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "negated-and-conditional",
+      "operation": "destination",
+      "entity": "Legacy Console",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "unsupported",
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "mention-only",
+      "operation": "owner",
+      "entity": "Batch Reader",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "unsupported",
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "unknown-contact",
+      "operation": "owner",
+      "entity": "Build Queue",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "kind": "unsupported",
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "future-unpublished",
+      "operation": "owner",
+      "entity": "Archive Queue",
+      "as_of": 299,
+      "groups": [
+        "staff"
+      ],
+      "kind": "unsupported",
+      "answer": null,
+      "evidence": []
+    }
+  ]
+}

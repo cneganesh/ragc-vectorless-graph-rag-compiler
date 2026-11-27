@@ -147,10 +147,22 @@ The direct rules resolved more questions than putting the model behind the same 
 
 Keep the direct route for narrow, verifiable operations in the next prototype. Evaluate a separate route for paraphrased runbook evidence on independently labeled documents, with acceptance criteria set before the run. Continue to keep these results scoped to the synthetic dataset.
 
+## Phase 3 paraphrased evidence without generation
+
+This experiment compares the original strict rules and a second route for affirmative ownership and routing paraphrases. It uses 22 newly labeled synthetic cases and 20 runbook passages. Both routes see the same source versions and caller-visible passages. The expanded route also checks names against a catalog and treats any conflicting recognized declarations as insufficient. A downstream-owner answer still needs evidence for both links.
+
+The checked-in acceptance criteria require retaining every explicit answer, recovering at least six of eight paraphrased answers, and returning zero unsupported answers. The local run retained all four explicit answers, recovered seven of eight paraphrases, and correctly abstained on all ten unsupported cases. The strict baseline recovered zero paraphrases and returned one unsupported answer when it missed an alternate phrasing of a conflicting claim. Both routes used zero model calls.
+
+```text
+python -B scripts/runbook_paraphrase.py --report target/paraphrase/report.json
+```
+
+The expanded route uses a controlled vocabulary and a bounded set of authored sentence forms. The held-out pager phrasing it did not recognize remains a miss. These results cover typed requests and controlled prose, with synthetic time and access data. A broader evaluation should use independently authored runbooks and test the source adapters and user-facing intent recognition.
+
 ## Research measurements
 
 Record corpus and source versions, baseline and model versions, configuration, test split, and commands with each report. Compare exact answer correctness, citation support, coverage, wrong-answer rate among answered requests, cold and warm p50/p95 latency, and cost per correct answer. Charge ingestion, refresh, and fallback usage to the evaluated workload. Use the same generator and rubric on arms that require generation. Establish thresholds with pilot owners before grading results. If a simple baseline meets the goal, use its implementation and keep investigating where source evidence changes the routing decision.
 
 ## Resume work
 
-Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Use the evidence-check results to define a direct-answer workflow and a separate evaluation for paraphrased runbook evidence. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
+Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Use the direct and paraphrase results to define a narrow read-only pilot candidate. Evaluate independent runbooks, intent parsing, and end-to-end operating measurements before moving beyond synthetic data. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.

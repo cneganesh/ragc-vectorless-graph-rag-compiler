@@ -28,6 +28,17 @@ jobs:
       - name: Build and run tests
         run: cargo test
 
+      - name: Check paraphrased evidence acceptance criteria
+        run: |
+          set -o pipefail
+          {
+            echo '### Paraphrased runbook evidence'
+            echo
+            echo '```text'
+            python3 -B scripts/runbook_paraphrase.py --report target/paraphrase/report.json
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Show service catalog demonstration
         run: |
           set -o pipefail

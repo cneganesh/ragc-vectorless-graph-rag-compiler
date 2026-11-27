@@ -1,0 +1,5 @@
+{
+  "min_paraphrase_supported": 6,
+  "max_unsupported_answers": 0,
+  "min_explicit_fraction": 1
+}
