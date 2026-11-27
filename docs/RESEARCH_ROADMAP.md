@@ -5,14 +5,14 @@ RAGC investigates how often enterprise questions can be answered from checkable 
 | Phase | Status | Deliverable and decision |
 | --- | --- | --- |
 | 0. Establish a baseline | Verified on Linux | Commit 6cda138 reported 65 tests passing. Office tests did not exercise parsing. |
-| 1. Answer service catalog questions | Implemented. Linux verification pending. | A synthetic demo returns owners, inbound dependencies, conflicting claims, and an explicit unverified result. Every returned claim cites its CSV file and record line. |
+| 1. Answer service catalog questions | Verified on Linux | A synthetic demo returns owners, inbound dependencies, conflicting claims, and an explicit unverified result. Every returned claim cites its CSV file and record line. [Passing CI run for 852aba4](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46062213700). |
 | 2. Test changes and access | Planned | Add versioned snapshots, removal and freshness cases, and caller-specific filtering before claims are assembled. Test that access and freshness restrictions hold for claims and citations. |
 | 3. Measure retrieval and routing | Planned | Build independently labeled held-out cases from realistic synthetic sources. Compare SQLite, BM25, embedding retrieval, and graph traversal. Test a simple evidence rule that chooses local answers, clarification, or a model fallback. |
 | 4. Pilot one enterprise workflow | Conditional | Use approved sources, review disagreements with domain owners, and run in shadow mode first. Consider integration onboarding after ownership and dependency answers meet the agreed quality, latency, and cost targets. |
 
 ## Run the first demonstration
 
-Open GitHub Actions, select **RAGC tests**, and open the service catalog demonstration step. It prints the answers and validates them against the synthetic fixtures. A run on the latest commit is required to verify phase 1.
+Open GitHub Actions, select **RAGC tests**, and open the service catalog demonstration step. It prints the answers and validates them against the synthetic fixtures. Pushes to main start the Linux check automatically. The run summary shows the demonstration output.
 
 Locally, the equivalent check is `cargo test --test catalog_test -- --nocapture`. For a direct query, run:
 
