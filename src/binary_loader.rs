@@ -116,10 +116,11 @@ impl CompiledWorkspace {
 
             let mut properties = HashMap::new();
             for _ in 0..props_count {
+                let mut short_len = [0u8; 1];
                 cursor
-                    .read_exact(&mut len)
+                    .read_exact(&mut short_len)
                     .map_err(|e| format!("Failed to read prop key length: {}", e))?;
-                let key_len = u8::from_le_bytes(len) as usize;
+                let key_len = short_len[0] as usize;
 
                 let mut key_bytes = vec![0u8; key_len];
                 cursor
@@ -184,10 +185,11 @@ impl CompiledWorkspace {
             let to =
                 String::from_utf8(to_bytes).map_err(|e| format!("Invalid edge to UTF-8: {}", e))?;
 
+            let mut short_len = [0u8; 1];
             cursor
-                .read_exact(&mut len)
+                .read_exact(&mut short_len)
                 .map_err(|e| format!("Failed to read edge label length: {}", e))?;
-            let label_len = u8::from_le_bytes(len) as usize;
+            let label_len = short_len[0] as usize;
 
             let mut label_bytes = vec![0u8; label_len];
             cursor
