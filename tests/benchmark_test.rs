@@ -205,7 +205,7 @@ fn benchmark_count_large_graph() {
     let start = Instant::now();
     for _ in 0..iterations {
         let mut count = 0;
-        for node in &store.nodes {
+        for node in store.nodes.values() {
             if node.label == "Person" {
                 count += 1;
             }
@@ -278,9 +278,9 @@ fn test_memory_efficiency() {
     println!("Binary: {} bytes", bin_size);
     println!(
         "Reduction: {:.1}%",
-        ((jsonl_total - bin_size as u64) as f64 / jsonl_total as f64 * 100.0)
+        ((jsonl_total as f64 - bin_size as f64) / jsonl_total as f64 * 100.0)
     );
 
     // Binary should be smaller
-    assert!(bin_size as u64 < jsonl_total, "Binary should be smaller than JSONL");
+    assert!(bin_size < jsonl_total, "Binary should be smaller than JSONL");
 }
