@@ -1,0 +1,52 @@
+[
+  {
+    "source": "catalog",
+    "version": "v2",
+    "file": "catalog-v2.csv",
+    "effective_at": 200,
+    "expires_at": 350,
+    "audience": [
+      "staff"
+    ]
+  },
+  {
+    "source": "ops",
+    "version": "v1",
+    "file": "ops.csv",
+    "effective_at": 100,
+    "expires_at": 400,
+    "audience": [
+      "ops"
+    ]
+  },
+  {
+    "source": "catalog",
+    "version": "v1",
+    "file": "catalog-v1.csv",
+    "effective_at": 100,
+    "expires_at": 500,
+    "audience": [
+      "staff"
+    ]
+  },
+  {
+    "source": "runbooks",
+    "version": "v1",
+    "file": "runbooks.csv",
+    "effective_at": 100,
+    "expires_at": 410,
+    "audience": [
+      "staff"
+    ]
+  },
+  {
+    "source": "catalog",
+    "version": "v3",
+    "file": "next.csv",
+    "effective_at": 450,
+    "expires_at": 600,
+    "audience": [
+      "staff"
+    ]
+  }
+]

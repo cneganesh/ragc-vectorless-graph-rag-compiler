@@ -52,3 +52,16 @@ jobs:
             python3 scripts/catalog_corpus.py --binary target/debug/ragc
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+
+
+      - name: Compare RAGC and SQLite on held-out questions
+        run: |
+          cargo build --release
+          set -o pipefail
+          {
+            echo '### Phase 3 structured retrieval benchmark'
+            echo
+            echo '```text'
+            python3 scripts/catalog_benchmark.py --binary target/release/ragc
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

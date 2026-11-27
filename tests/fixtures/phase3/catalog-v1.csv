@@ -1,0 +1,5 @@
+service,relation,value
+Checkout,owner,Commerce
+Ledger,owner,Finance
+Checkout,depends_on,Ledger
+Reporting,depends_on,Ledger

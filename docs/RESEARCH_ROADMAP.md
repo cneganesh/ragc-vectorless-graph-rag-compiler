@@ -7,7 +7,7 @@ RAGC investigates how often enterprise questions can be answered from checkable 
 | 0. Establish a baseline | Verified on Linux | Commit 6cda138 reported 65 tests passing. Office tests did not exercise parsing. |
 | 1. Answer service catalog questions | Verified on Linux | A synthetic demo returns owners, inbound dependencies, conflicting claims, and an explicit unverified result. Every returned claim cites its CSV file and record line. [Passing CI run for 852aba4](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46062213700). |
 | 2. Test changes and access | Verified on Linux | Versioned snapshots, withdrawals, freshness, and caller groups control which claims and citations can be returned. [Passing CI run for ab1f7d9](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46064303069). |
-| 3. Measure retrieval and routing | Planned | Build independently labeled held-out cases from realistic synthetic sources. Compare SQLite, BM25, embedding retrieval, and graph traversal. Test a simple evidence rule that chooses local answers, clarification, or a model fallback. |
+| 3. Measure retrieval and routing | Structured baseline implemented. Linux verification pending. | Build independently labeled held-out cases from realistic synthetic sources. Compare SQLite, BM25, embedding retrieval, and graph traversal. Test a simple evidence rule that chooses local answers, clarification, or a model fallback. |
 | 4. Pilot one enterprise workflow | Conditional | Use approved sources, review disagreements with domain owners, and run in shadow mode first. Consider integration onboarding after ownership and dependency answers meet the agreed quality, latency, and cost targets. |
 
 ## Run the first demonstration
@@ -61,10 +61,25 @@ The latest version effective at the query time supersedes earlier versions. Expi
 Use the manifest and group list from a trusted application. This prototype models access decisions. Production use requires authenticated group claims, a trusted clock, and immutable storage or integrity verification of snapshot bytes.
 
 
+## Phase 3 structured retrieval baseline
+
+The first comparison uses 18 hand-labeled questions and five synthetic CSV snapshots under `tests/fixtures/phase3`. Cases cover historical and current records, ownership conflicts, distinct but similar service names, corroborating citations, permission changes, expiration, and withdrawals. Labels are saved separately from both implementations. Both arms evaluate the same logical source versions and caller groups.
+
+```text
+cargo build --release
+python scripts/catalog_benchmark.py --binary target/release/ragc
+```
+
+The report includes exact answer and citation matches, verified coverage, incorrect verified answers, correct abstentions, and p50/p95 timings. SQLite uses a prebuilt in-memory index and reports its import time separately. The RAGC CLI starts a fresh process and reads its input for each question. These are measurements of two different execution paths, so a fair engine latency comparison requires matching startup and index lifetime. Both use zero model calls.
+
+The offline routing rule answers verified questions locally, asks for clarification on conflicts, and flags unverified cases for further evidence. The benchmark records where a fallback could be useful. It does not call a model or estimate monetary savings.
+
+Next, add a labeled prose corpus and compare BM25, embedding retrieval, and graph traversal on evidence retrieval. Measure model fallback with a shared generator and an explicit cost budget before drawing conclusions about savings.
+
 ## Research measurements
 
 Record corpus and source versions, baseline and model versions, configuration, test split, and commands with each report. Compare exact answer correctness, citation support, coverage, wrong-answer rate among answered requests, cold and warm p50/p95 latency, and cost per correct answer. Charge ingestion, refresh, and fallback usage to the evaluated workload. Use the same generator and rubric on arms that require generation. Establish thresholds with pilot owners before grading results. If a simple baseline meets the goal, use its implementation and keep investigating where source evidence changes the routing decision.
 
 ## Resume work
 
-Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Phase 3 begins with a held-out question set and a SQLite baseline. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
+Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Phase 3 continues with a prose corpus for comparing BM25, embeddings, and graph retrieval. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.

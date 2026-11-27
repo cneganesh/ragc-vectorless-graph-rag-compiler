@@ -1,0 +1,293 @@
+[
+  {
+    "id": "historical-owner",
+    "as_of": 199,
+    "groups": [
+      "staff"
+    ],
+    "query": [
+      "owner",
+      "Checkout"
+    ],
+    "status": "verified",
+    "claims": {
+      "Commerce": [
+        "catalog/v1:2"
+      ]
+    }
+  },
+  {
+    "id": "publication-boundary",
+    "as_of": 200,
+    "groups": [
+      "staff"
+    ],
+    "query": [
+      "owner",
+      "Checkout"
+    ],
+    "status": "verified",
+    "claims": {
+      "Platform": [
+        "catalog/v2:2"
+      ]
+    }
+  },
+  {
+    "id": "restricted-conflict",
+    "as_of": 201,
+    "groups": [
+      "staff",
+      "ops"
+    ],
+    "query": [
+      "owner",
+      "Checkout"
+    ],
+    "status": "conflicting",
+    "claims": {
+      "Operations": [
+        "ops/v1:2"
+      ],
+      "Platform": [
+        "catalog/v2:2"
+      ]
+    }
+  },
+  {
+    "id": "ops-only-owner",
+    "as_of": 201,
+    "groups": [
+      "ops"
+    ],
+    "query": [
+      "owner",
+      "Checkout"
+    ],
+    "status": "verified",
+    "claims": {
+      "Operations": [
+        "ops/v1:2"
+      ]
+    }
+  },
+  {
+    "id": "no-access",
+    "as_of": 201,
+    "groups": [],
+    "query": [
+      "owner",
+      "Checkout"
+    ],
+    "status": "unverified",
+    "claims": {}
+  },
+  {
+    "id": "near-name",
+    "as_of": 201,
+    "groups": [
+      "staff"
+    ],
+    "query": [
+      "owner",
+      "Ledger-EU"
+    ],
+    "status": "verified",
+    "claims": {
+      "Treasury": [
+        "catalog/v2:4"
+      ]
+    }
+  },
+  {
+    "id": "unknown-name",
+    "as_of": 201,
+    "groups": [
+      "staff"
+    ],
+    "query": [
+      "owner",
+      "Ledger-US"
+    ],
+    "status": "unverified",
+    "claims": {}
+  },
+  {
+    "id": "inbound-corroboration",
+    "as_of": 201,
+    "groups": [
+      "staff"
+    ],
+    "query": [
+      "dependents",
+      "Ledger"
+    ],
+    "status": "verified",
+    "claims": {
+      "Reporting": [
+        "catalog/v2:6",
+        "runbooks/v1:2"
+      ]
+    }
+  },
+  {
+    "id": "inbound-visible-groups",
+    "as_of": 201,
+    "groups": [
+      "staff",
+      "ops"
+    ],
+    "query": [
+      "dependents",
+      "Ledger"
+    ],
+    "status": "verified",
+    "claims": {
+      "Alerting": [
+        "ops/v1:3"
+      ],
+      "Reporting": [
+        "catalog/v2:6",
+        "runbooks/v1:2"
+      ]
+    }
+  },
+  {
+    "id": "historical-dependency",
+    "as_of": 199,
+    "groups": [
+      "staff"
+    ],
+    "query": [
+      "dependency",
+      "Checkout",
+      "Ledger"
+    ],
+    "status": "verified",
+    "claims": {
+      "Ledger": [
+        "catalog/v1:4"
+      ]
+    }
+  },
+  {
+    "id": "withdrawn-dependency",
+    "as_of": 200,
+    "groups": [
+      "staff"
+    ],
+    "query": [
+      "dependency",
+      "Checkout",
+      "Ledger"
+    ],
+    "status": "unverified",
+    "claims": {}
+  },
+  {
+    "id": "replacement-dependency",
+    "as_of": 200,
+    "groups": [
+      "staff"
+    ],
+    "query": [
+      "dependency",
+      "Checkout",
+      "Ledger-EU"
+    ],
+    "status": "verified",
+    "claims": {
+      "Ledger-EU": [
+        "catalog/v2:5"
+      ]
+    }
+  },
+  {
+    "id": "reversed-dependency",
+    "as_of": 200,
+    "groups": [
+      "staff"
+    ],
+    "query": [
+      "dependency",
+      "Ledger-EU",
+      "Checkout"
+    ],
+    "status": "unverified",
+    "claims": {}
+  },
+  {
+    "id": "expiry-boundary",
+    "as_of": 350,
+    "groups": [
+      "staff"
+    ],
+    "query": [
+      "owner",
+      "Checkout"
+    ],
+    "status": "unverified",
+    "claims": {}
+  },
+  {
+    "id": "expiry-independent-evidence",
+    "as_of": 350,
+    "groups": [
+      "staff"
+    ],
+    "query": [
+      "dependents",
+      "Ledger"
+    ],
+    "status": "verified",
+    "claims": {
+      "Reporting": [
+        "runbooks/v1:2"
+      ]
+    }
+  },
+  {
+    "id": "all-evidence-expired",
+    "as_of": 410,
+    "groups": [
+      "staff",
+      "ops"
+    ],
+    "query": [
+      "dependents",
+      "Ledger"
+    ],
+    "status": "unverified",
+    "claims": {}
+  },
+  {
+    "id": "future-not-effective",
+    "as_of": 449,
+    "groups": [
+      "staff"
+    ],
+    "query": [
+      "owner",
+      "Checkout"
+    ],
+    "status": "unverified",
+    "claims": {}
+  },
+  {
+    "id": "future-effective",
+    "as_of": 450,
+    "groups": [
+      "staff"
+    ],
+    "query": [
+      "owner",
+      "Checkout"
+    ],
+    "status": "verified",
+    "claims": {
+      "Payments": [
+        "catalog/v3:2"
+      ]
+    }
+  }
+]

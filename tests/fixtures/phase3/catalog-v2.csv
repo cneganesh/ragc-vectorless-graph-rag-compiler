@@ -1,0 +1,6 @@
+service,relation,value
+Checkout,owner,Platform
+Ledger,owner,Finance
+Ledger-EU,owner,Treasury
+Checkout,depends_on,Ledger-EU
+Reporting,depends_on,Ledger
