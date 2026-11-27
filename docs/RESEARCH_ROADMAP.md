@@ -7,7 +7,7 @@ RAGC investigates how often enterprise questions can be answered from checkable 
 | 0. Establish a baseline | Verified on Linux | Commit 6cda138 reported 65 tests passing. Office tests did not exercise parsing. |
 | 1. Answer service catalog questions | Verified on Linux | A synthetic demo returns owners, inbound dependencies, conflicting claims, and an explicit unverified result. Every returned claim cites its CSV file and record line. [Passing CI run for 852aba4](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46062213700). |
 | 2. Test changes and access | Verified on Linux | Versioned snapshots, withdrawals, freshness, and caller groups control which claims and citations can be returned. [Passing CI run for ab1f7d9](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46064303069). |
-| 3. Measure retrieval and routing | Structured and runbook benchmarks verified on Linux. | Build independently labeled held-out cases from realistic synthetic sources. Compare SQLite, BM25, embedding retrieval, and graph traversal. Test a simple evidence rule that chooses local answers, clarification, or a model fallback. |
+| 3. Measure retrieval and routing | Structured and retrieval benchmarks verified. Generation verification pending. | Build independently labeled held-out cases from realistic synthetic sources. Compare SQLite, BM25, embedding retrieval, and graph traversal. Test a simple evidence rule that chooses local answers, clarification, or a model fallback. |
 | 4. Pilot one enterprise workflow | Conditional | Use approved sources, review disagreements with domain owners, and run in shadow mode first. Consider integration onboarding after ownership and dependency answers meet the agreed quality, latency, and cost targets. |
 
 ## Run the first demonstration
@@ -94,7 +94,15 @@ python -m pip install numpy==2.2.6 onnxruntime==1.22.1 tokenizers==0.21.4
 python scripts/runbook_benchmark.py --embeddings
 ```
 
-On the local lexical comparison, BM25 found all required top-three evidence for 13 of 19 answerable questions, and BM25 plus graph expansion did so for 16. Both returned candidates for all six unsupported questions. Linux CI ran all three methods, including MiniLM, and published their scores under **Phase 3 runbook evidence benchmark**. [Passing run for 05bec4f](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46066101810). The next experiment evaluates whether a shared generator benefits from the retrieved passages, with explicit checks for citing irrelevant evidence and abstaining on unsupported questions.
+On the local lexical comparison, BM25 found all required top-three evidence for 13 of 19 answerable questions, and BM25 plus graph expansion did so for 16. Both returned candidates for all six unsupported questions. Linux CI ran all three methods, including MiniLM, and published their scores under **Phase 3 runbook evidence benchmark**. [Passing run for 05bec4f](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46066101810). The shared-generator experiment below evaluates whether better retrieval produces better supported answers.
+
+## Phase 3 shared-generator experiment
+
+The **RAGC generation experiment** workflow compares the same local Qwen2.5-0.5B-Instruct Q4_K_M model on four inputs per question. BM25, BM25 plus the entity graph, and MiniLM each supply their first three results. An oracle supplies the hand-labeled passages directly to help separate retrieval problems from model problems. Each run uses 25 questions and at most 100 generation calls. Each call is capped at 768 input tokens and 96 output tokens. Requests go to a CPU server bound to localhost. The model checkpoint and server release are pinned and checksum-verified.
+
+The benchmark reports required facts, exact citation sets, supported answers, abstentions, invalid output, elapsed query time, and tokens and seconds per supported answer. The answer rubric is a conservative phrase and citation check. It can miss paraphrases or accept an answer that includes extra claims, so review the saved raw results before generalizing. Evidence eligibility is checked before any passage is sent. Results on this small synthetic set do not establish deployment accuracy or cloud savings.
+
+Open the workflow summary for aggregate results and download the **runbook-generation-results** artifact for raw per-question outputs. The workflow starts automatically when its inputs change and can also be run manually. Inference timings exclude downloads and index setup.
 
 ## Research measurements
 
@@ -102,4 +110,4 @@ Record corpus and source versions, baseline and model versions, configuration, t
 
 ## Resume work
 
-Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Phase 3 continues with a shared-generator evaluation and a cost budget. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
+Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Inspect the generation report before deciding whether to try a larger model, tighten the abstention rule, or broaden the document set. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.

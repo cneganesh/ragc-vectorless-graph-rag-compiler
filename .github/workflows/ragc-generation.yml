@@ -1,0 +1,79 @@
+name: RAGC generation experiment
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ragc-generation.yml
+      - scripts/runbook_generation.py
+      - scripts/runbook_benchmark.py
+      - tests/fixtures/runbooks/**
+
+permissions:
+  contents: read
+
+jobs:
+  generation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install embedding runtime
+        run: python -m pip install numpy==2.2.6 onnxruntime==1.22.1 tokenizers==0.21.4
+
+      - name: Download and verify the CPU model and server
+        shell: bash
+        run: |
+          mkdir -p target/generation/server
+          cd target/generation
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+            -o llama.zip https://github.com/ggml-org/llama.cpp/releases/download/b6300/llama-b6300-bin-ubuntu-x64.zip
+          echo 'e5ef7539172b1c2e663e07ad071be0be4a9df8ed5f240a8a715924bca301ac3e  llama.zip' | sha256sum -c -
+          unzip -q llama.zip -d server
+          curl --fail --silent --show-error --location --retry 2 --max-time 180 \
+            -o model.gguf https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/df5bf01389a39c743ab467d734bf501681e041c5/qwen2.5-0.5b-instruct-q4_k_m.gguf
+          echo '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  model.gguf' | sha256sum -c -
+
+      - name: Score answers citations and abstentions
+        shell: bash
+        run: |
+          server=$(find target/generation/server -type f -name llama-server -print -quit)
+          test -n "$server"
+          export LD_LIBRARY_PATH="$(dirname "$server")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          chmod +x "$server"
+          "$server" --host 127.0.0.1 --port 8080 -m target/generation/model.gguf \
+            -c 1024 -t 2 -np 1 > target/generation/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          if ! curl --fail --silent --retry 40 --retry-delay 1 --retry-connrefused \
+              --max-time 3 http://127.0.0.1:8080/health > /dev/null; then
+            tail -n 60 target/generation/server.log
+            exit 1
+          fi
+          echo '### Runbook answer quality and inference cost' >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          python -B scripts/runbook_generation.py --report target/generation/report.json \
+            | tee -a "$GITHUB_STEP_SUMMARY" target/generation/summary.txt
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do
+            printf '::notice title=Runbook generation benchmark::%s\n' "$line"
+          done < target/generation/summary.txt
+
+      - name: Save per-question results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runbook-generation-results
+          path: |
+            target/generation/report.json
+            target/generation/summary.txt
+          if-no-files-found: ignore
+          retention-days: 30

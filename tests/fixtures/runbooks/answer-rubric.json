@@ -1,0 +1,157 @@
+{
+  "checkout-eu-chain": [
+    [
+      "ledger eu"
+    ],
+    [
+      "reconcile queue"
+    ]
+  ],
+  "checkout-old-ledger": [
+    [
+      "ledger"
+    ]
+  ],
+  "queue-worker": [
+    [
+      "balance worker"
+    ],
+    [
+      "treasury operations",
+      "treasury on-call",
+      "treasury on call"
+    ]
+  ],
+  "queue-from-eu": [
+    [
+      "reconcile queue"
+    ],
+    [
+      "balance worker"
+    ]
+  ],
+  "stock-chain": [
+    [
+      "inventory store"
+    ],
+    [
+      "02:00",
+      "2:00",
+      "2 am",
+      "2 a.m."
+    ]
+  ],
+  "inventory-owner": [
+    [
+      "fulfillment"
+    ]
+  ],
+  "inventory-replay": [
+    [
+      "restore"
+    ],
+    [
+      "checkpoint"
+    ],
+    [
+      "replay"
+    ],
+    [
+      "warehouse feed"
+    ]
+  ],
+  "reporting-stale": [
+    [
+      "ledger"
+    ],
+    [
+      "watermark"
+    ]
+  ],
+  "alert-response": [
+    [
+      "10 minutes",
+      "ten minutes"
+    ]
+  ],
+  "alert-board": [
+    [
+      "status board"
+    ],
+    [
+      "plain language",
+      "plain words",
+      "simple language"
+    ],
+    [
+      "customer impact"
+    ]
+  ],
+  "fraud-authorized": [
+    [
+      "risk escalations"
+    ]
+  ],
+  "override-allowed": [
+    [
+      "named operators",
+      "designated operators",
+      "authorized operators"
+    ]
+  ],
+  "after-handoff": [
+    [
+      "payments gateway"
+    ]
+  ],
+  "freshness-paraphrase": [
+    [
+      "six hours",
+      "6 hours"
+    ],
+    [
+      "successful",
+      "completed"
+    ]
+  ],
+  "credential-paraphrase": [
+    [
+      "trust chain",
+      "certificate chain"
+    ]
+  ],
+  "worker-behind-eu": [
+    [
+      "ledger eu"
+    ],
+    [
+      "reconcile queue"
+    ],
+    [
+      "balance worker"
+    ]
+  ],
+  "payments-oncall": [
+    [
+      "treasury operations",
+      "treasury on-call",
+      "treasury on call"
+    ]
+  ],
+  "stock-store-owner": [
+    [
+      "inventory store"
+    ],
+    [
+      "fulfillment"
+    ]
+  ],
+  "status-route": [
+    [
+      "alert router"
+    ],
+    [
+      "incident desk"
+    ]
+  ]
+}
