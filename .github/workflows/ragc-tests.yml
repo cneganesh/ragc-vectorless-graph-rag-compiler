@@ -1,0 +1,27 @@
+name: RAGC tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test on Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Get repository code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Show Rust version
+        run: |
+          rustc --version
+          cargo --version
+
+      - name: Build and run tests
+        run: cargo test --locked
