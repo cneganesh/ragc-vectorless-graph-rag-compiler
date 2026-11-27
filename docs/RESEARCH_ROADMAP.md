@@ -8,7 +8,7 @@ RAGC investigates how often enterprise questions can be answered from checkable 
 | 1. Answer service catalog questions | Verified on Linux | A synthetic demo returns owners, inbound dependencies, conflicting claims, and an explicit unverified result. Every returned claim cites its CSV file and record line. [Passing CI run for 852aba4](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46062213700). |
 | 2. Test changes and access | Verified on Linux | Versioned snapshots, withdrawals, freshness, and caller groups control which claims and citations can be returned. [Passing CI run for ab1f7d9](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46064303069). |
 | 3. Measure retrieval and routing | Structured, retrieval, and generation benchmarks verified. Generation reliability below pilot readiness. | Build independently labeled held-out cases from realistic synthetic sources. Compare SQLite, BM25, embedding retrieval, and graph traversal. Test a simple evidence rule that chooses local answers, clarification, or a model fallback. |
-| 4. Pilot one enterprise workflow | Public documentation candidate implemented. Enterprise pilot conditional. | Use approved sources, review disagreements with domain owners, and run in shadow mode first. Consider integration onboarding after ownership and dependency answers meet the agreed quality, latency, and cost targets. |
+| 4. Pilot one enterprise workflow | Public documentation candidate verified on Linux. Enterprise pilot conditional. | Use approved sources, review disagreements with domain owners, and run in shadow mode first. Consider integration onboarding after ownership and dependency answers meet the agreed quality, latency, and cost targets. |
 
 ## Run the first demonstration
 
@@ -170,7 +170,7 @@ python -B scripts/demo_pilot.py --question "How does Checkout reach Quote?"
 python -B scripts/demo_pilot.py --benchmark tests/fixtures/public-pilot/questions.json
 ```
 
-The local benchmark matched all 20 manually labeled questions and citation locations, including qualified edges, unknown services, missing evidence, and unsupported requests. The CLI uses fixed question patterns and parses declared edges and service-table rows from public documentation. This is an end-to-end pilot on a public demo, with no live connectivity check, company data, authenticated access path, or generation calls. Warm timings exclude source download and graph setup.
+The local and Linux benchmarks matched all 20 manually labeled questions and citation locations, including qualified edges, unknown services, missing evidence, and unsupported requests. [Passing run for fa9b6ca](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46072025375). The CLI uses fixed question patterns and parses declared edges and service-table rows from public documentation. This is an end-to-end pilot on a public demo, with no live connectivity check, company data, authenticated access path, or generation calls. Warm timings exclude source download and graph setup.
 
 ## Research measurements
 
