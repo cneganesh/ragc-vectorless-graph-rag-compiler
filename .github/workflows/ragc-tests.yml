@@ -2,6 +2,8 @@ name: RAGC tests
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -25,3 +27,14 @@ jobs:
 
       - name: Build and run tests
         run: cargo test
+
+      - name: Show service catalog demonstration
+        run: |
+          set -o pipefail
+          {
+            echo '### Service catalog demonstration'
+            echo
+            echo '```text'
+            cargo test --test catalog_test -- --nocapture
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
