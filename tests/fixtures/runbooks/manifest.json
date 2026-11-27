@@ -1,0 +1,357 @@
+{
+  "aliases": [
+    "Checkout",
+    "Ledger EU",
+    "Ledger",
+    "Reconcile Queue",
+    "Balance Worker",
+    "Treasury Operations",
+    "Reporting",
+    "Alert Router",
+    "Incident Desk",
+    "Inventory Store",
+    "Inventory",
+    "Stock Writer",
+    "Fulfillment",
+    "Status Board",
+    "Fraud Review",
+    "Risk Escalations",
+    "Payments Gateway",
+    "Finance Operations",
+    "Tax Export",
+    "Newsletter Digest"
+  ],
+  "documents": [
+    {
+      "id": "checkout-v1",
+      "source": "checkout",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "checkout-v1.md"
+    },
+    {
+      "id": "checkout-v2",
+      "source": "checkout",
+      "version": 2,
+      "effective_at": 200,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "checkout-v2.md"
+    },
+    {
+      "id": "ledger-eu",
+      "source": "ledger-eu",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "ledger-eu.md"
+    },
+    {
+      "id": "reconcile",
+      "source": "reconcile",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "reconcile.md"
+    },
+    {
+      "id": "balance",
+      "source": "balance",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "balance.md"
+    },
+    {
+      "id": "ledger",
+      "source": "ledger",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "ledger.md"
+    },
+    {
+      "id": "reporting",
+      "source": "reporting",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "reporting.md"
+    },
+    {
+      "id": "alerts",
+      "source": "alerts",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "alerts.md"
+    },
+    {
+      "id": "inventory",
+      "source": "inventory",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "inventory.md"
+    },
+    {
+      "id": "stock-writer",
+      "source": "stock-writer",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "stock-writer.md"
+    },
+    {
+      "id": "inventory-store",
+      "source": "inventory-store",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "inventory-store.md"
+    },
+    {
+      "id": "status",
+      "source": "status",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff",
+        "ops"
+      ],
+      "file": "status.md"
+    },
+    {
+      "id": "fraud-private",
+      "source": "fraud",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "fraud"
+      ],
+      "file": "fraud-private.md"
+    },
+    {
+      "id": "ops-private",
+      "source": "ops",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "ops"
+      ],
+      "file": "ops-private.md"
+    },
+    {
+      "id": "legacy-rotation",
+      "source": "legacy-rotation",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 250,
+      "audience": [
+        "staff"
+      ],
+      "file": "legacy-rotation.md"
+    },
+    {
+      "id": "payments-future",
+      "source": "payments",
+      "version": 1,
+      "effective_at": 350,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "payments-future.md"
+    },
+    {
+      "id": "tax",
+      "source": "tax",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "tax.md"
+    },
+    {
+      "id": "digest",
+      "source": "digest",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "digest.md"
+    },
+    {
+      "id": "refresh",
+      "source": "refresh",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "refresh.md"
+    },
+    {
+      "id": "cert",
+      "source": "cert",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "cert.md"
+    },
+    {
+      "id": "retry-guide",
+      "source": "retry-guide",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "retry-guide.md"
+    },
+    {
+      "id": "queue-metrics",
+      "source": "queue-metrics",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "queue-metrics.md"
+    },
+    {
+      "id": "billing-eu",
+      "source": "billing-eu",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "billing-eu.md"
+    },
+    {
+      "id": "treasury-dashboard",
+      "source": "treasury-dashboard",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "treasury-dashboard.md"
+    },
+    {
+      "id": "inventory-report",
+      "source": "inventory-report",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "inventory-report.md"
+    },
+    {
+      "id": "backup-schedule",
+      "source": "backup-schedule",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "backup-schedule.md"
+    },
+    {
+      "id": "catalog-refresh",
+      "source": "catalog-refresh",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "catalog-refresh.md"
+    },
+    {
+      "id": "tls-monitor",
+      "source": "tls-monitor",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "tls-monitor.md"
+    },
+    {
+      "id": "contact-directory",
+      "source": "contact-directory",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "contact-directory.md"
+    },
+    {
+      "id": "regional-routing",
+      "source": "regional-routing",
+      "version": 1,
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "file": "regional-routing.md"
+    }
+  ]
+}

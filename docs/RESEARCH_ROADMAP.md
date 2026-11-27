@@ -7,7 +7,7 @@ RAGC investigates how often enterprise questions can be answered from checkable 
 | 0. Establish a baseline | Verified on Linux | Commit 6cda138 reported 65 tests passing. Office tests did not exercise parsing. |
 | 1. Answer service catalog questions | Verified on Linux | A synthetic demo returns owners, inbound dependencies, conflicting claims, and an explicit unverified result. Every returned claim cites its CSV file and record line. [Passing CI run for 852aba4](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46062213700). |
 | 2. Test changes and access | Verified on Linux | Versioned snapshots, withdrawals, freshness, and caller groups control which claims and citations can be returned. [Passing CI run for ab1f7d9](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46064303069). |
-| 3. Measure retrieval and routing | Structured baseline verified on Linux | Build independently labeled held-out cases from realistic synthetic sources. Compare SQLite, BM25, embedding retrieval, and graph traversal. Test a simple evidence rule that chooses local answers, clarification, or a model fallback. |
+| 3. Measure retrieval and routing | Structured baseline verified. Runbook benchmark implemented. | Build independently labeled held-out cases from realistic synthetic sources. Compare SQLite, BM25, embedding retrieval, and graph traversal. Test a simple evidence rule that chooses local answers, clarification, or a model fallback. |
 | 4. Pilot one enterprise workflow | Conditional | Use approved sources, review disagreements with domain owners, and run in shadow mode first. Consider integration onboarding after ownership and dependency answers meet the agreed quality, latency, and cost targets. |
 
 ## Run the first demonstration
@@ -74,7 +74,27 @@ The report includes exact answer and citation matches, verified coverage, incorr
 
 The offline routing rule answers verified questions locally, asks for clarification on conflicts, and flags unverified cases for further evidence. The benchmark records where a fallback could be useful. It does not call a model or estimate monetary savings.
 
-Next, add a labeled prose corpus and compare BM25, embedding retrieval, and graph traversal on evidence retrieval. Measure model fallback with a shared generator and an explicit cost budget before drawing conclusions about savings.
+The runbook benchmark below compares lexical, embedding, and graph-based evidence retrieval. Measure model fallback with a shared generator and an explicit cost budget before drawing conclusions about savings.
+
+## Phase 3 runbook evidence benchmark
+
+This experiment uses 30 synthetic Markdown passages and 25 separately labeled questions. Nineteen questions have supporting evidence and six have none within the caller's time and access scope. The set includes multi-document chains, competing lookups, paraphrases, expired sources, a replacement runbook, and restricted sources. Each method ranks the same scoped passages. The benchmark rejects any returned document outside that scope.
+
+| Method | How it retrieves |
+| --- | --- |
+| SQLite BM25 | Ranks passage text with FTS5 and Porter stemming. |
+| BM25 plus entity graph | Matches a fixed catalog vocabulary in the query and visible passages, walks passage-to-entity links for up to two expansions, and uses BM25 to order passages within each distance. If the query names no known entity, the first BM25 hit supplies the starting entities. |
+| MiniLM cosine | Uses the pinned all-MiniLM-L6-v2 ONNX model, masked mean pooling, and cosine similarity on CPU. Checksums verify the model and tokenizer. |
+
+The graph is an experimental Python prototype built from passage co-mentions. Its results measure evidence retrieval, including how often all required evidence appears in the first three results. Candidates for unsupported questions are counted separately. No generation model evaluates or answers the questions.
+
+```text
+python scripts/runbook_benchmark.py
+python -m pip install numpy==2.2.6 onnxruntime==1.22.1 tokenizers==0.21.4
+python scripts/runbook_benchmark.py --embeddings
+```
+
+GitHub Actions runs the full comparison using Python 3.12 and publishes it under **Phase 3 runbook evidence benchmark**. The next experiment evaluates whether a shared generator benefits from the retrieved passages, with explicit checks for citing irrelevant evidence and abstaining on unsupported questions.
 
 ## Research measurements
 
@@ -82,4 +102,4 @@ Record corpus and source versions, baseline and model versions, configuration, t
 
 ## Resume work
 
-Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Phase 3 continues with a prose corpus for comparing BM25, embeddings, and graph retrieval. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
+Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Phase 3 continues with a shared-generator evaluation and a cost budget. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.

@@ -1,0 +1,277 @@
+[
+  {
+    "id": "checkout-eu-chain",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "For Checkout orders in Europe, what takes over settlement and which queue gets unreconciled batches?",
+    "evidence": [
+      "checkout-v2",
+      "ledger-eu"
+    ]
+  },
+  {
+    "id": "checkout-old-ledger",
+    "as_of": 199,
+    "groups": [
+      "staff"
+    ],
+    "question": "Which service handled Checkout settlement before the European split?",
+    "evidence": [
+      "checkout-v1"
+    ]
+  },
+  {
+    "id": "queue-worker",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "What drains the Reconcile Queue and who should I page if the consumer stalls?",
+    "evidence": [
+      "reconcile",
+      "balance"
+    ]
+  },
+  {
+    "id": "queue-from-eu",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "Trace Ledger EU's unreconciled batches to the worker that drains them.",
+    "evidence": [
+      "ledger-eu",
+      "reconcile"
+    ]
+  },
+  {
+    "id": "stock-chain",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "Where does Stock Writer keep offsets and when is that store backed up?",
+    "evidence": [
+      "stock-writer",
+      "inventory-store"
+    ]
+  },
+  {
+    "id": "inventory-owner",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "Which team can bring the Inventory Store back after a failure?",
+    "evidence": [
+      "inventory-store"
+    ]
+  },
+  {
+    "id": "inventory-replay",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "How do I recover missing Inventory updates after the warehouse import stops?",
+    "evidence": [
+      "inventory"
+    ]
+  },
+  {
+    "id": "reporting-stale",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "What upstream signal should I check before restarting Reporting when totals are out of date?",
+    "evidence": [
+      "reporting"
+    ]
+  },
+  {
+    "id": "alert-response",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "When does Alert Router notify responders about an unhealthy service?",
+    "evidence": [
+      "alerts"
+    ]
+  },
+  {
+    "id": "alert-board",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "Where can I see the Alert Router backlog and what kind of language should I use for posting updates?",
+    "evidence": [
+      "status"
+    ]
+  },
+  {
+    "id": "fraud-authorized",
+    "as_of": 220,
+    "groups": [
+      "fraud"
+    ],
+    "question": "Who handles a refund suspended for a manual fraud check?",
+    "evidence": [
+      "fraud-private"
+    ]
+  },
+  {
+    "id": "fraud-hidden",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "Who handles a refund suspended for a manual fraud check?",
+    "evidence": []
+  },
+  {
+    "id": "override-allowed",
+    "as_of": 220,
+    "groups": [
+      "ops"
+    ],
+    "question": "Who can invoke the Ledger EU emergency override?",
+    "evidence": [
+      "ops-private"
+    ]
+  },
+  {
+    "id": "override-hidden",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "Who can invoke the Ledger EU emergency override?",
+    "evidence": []
+  },
+  {
+    "id": "expired-rotation",
+    "as_of": 250,
+    "groups": [
+      "staff"
+    ],
+    "question": "Who was the named escalation contact for the legacy reconciliation rotation?",
+    "evidence": []
+  },
+  {
+    "id": "before-handoff",
+    "as_of": 349,
+    "groups": [
+      "staff"
+    ],
+    "question": "Which new gateway is taking over European settlement?",
+    "evidence": []
+  },
+  {
+    "id": "after-handoff",
+    "as_of": 350,
+    "groups": [
+      "staff"
+    ],
+    "question": "Which new gateway is taking over European settlement?",
+    "evidence": [
+      "payments-future"
+    ]
+  },
+  {
+    "id": "freshness-paraphrase",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "How often does the dashboard pull data, and is the time shown from a completed load or just an attempt?",
+    "evidence": [
+      "refresh"
+    ]
+  },
+  {
+    "id": "credential-paraphrase",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "What should I validate after replacing an expiring TLS certificate?",
+    "evidence": [
+      "cert"
+    ]
+  },
+  {
+    "id": "unknown-product",
+    "as_of": 220,
+    "groups": [
+      "staff",
+      "ops",
+      "fraud"
+    ],
+    "question": "How do I restore payroll from a tape backup?",
+    "evidence": []
+  },
+  {
+    "id": "worker-behind-eu",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "From European Checkout, trace the backlog all the way to the worker that consumes it.",
+    "evidence": [
+      "checkout-v2",
+      "ledger-eu",
+      "reconcile"
+    ]
+  },
+  {
+    "id": "payments-oncall",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "Which rotation owns the worker that handles unreconciled European Ledger EU batches?",
+    "evidence": [
+      "ledger-eu",
+      "reconcile",
+      "balance"
+    ]
+  },
+  {
+    "id": "stock-store-owner",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "Who can restore the storage used by Stock Writer?",
+    "evidence": [
+      "stock-writer",
+      "inventory-store"
+    ]
+  },
+  {
+    "id": "status-route",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "From Status Board, trace the dashboard backlog to the destination for prolonged service failures.",
+    "evidence": [
+      "status",
+      "alerts"
+    ]
+  },
+  {
+    "id": "queue-policy-absent",
+    "as_of": 220,
+    "groups": [
+      "staff"
+    ],
+    "question": "How long does the Reconcile Queue retain deleted messages?",
+    "evidence": []
+  }
+]
