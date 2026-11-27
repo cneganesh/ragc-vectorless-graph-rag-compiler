@@ -38,3 +38,16 @@ jobs:
             cargo test --test catalog_test -- --nocapture
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+
+
+      - name: Score catalog accuracy by format
+        run: |
+          set -o pipefail
+          {
+            echo '### Catalog accuracy'
+            echo
+            echo '```text'
+            cargo test --test catalog_accuracy_test -- --nocapture
+            python3 scripts/catalog_corpus.py --binary target/debug/ragc
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

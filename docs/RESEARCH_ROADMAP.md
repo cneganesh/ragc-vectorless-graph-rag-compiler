@@ -20,7 +20,17 @@ Locally, the equivalent check is `cargo test --test catalog_test -- --nocapture`
 cargo run -- catalog --source tests/fixtures/catalog/services.csv --source tests/fixtures/catalog/runbook.csv owner Billing
 ```
 
-The prototype uses explicit CSV facts and exact service names. Treat each input file as a snapshot. The catalog returns JSON with a status and cited claims. An unverified relationship means that the loaded records did not establish it. A verified list reflects the records supplied to that run.
+The prototype uses explicit facts and exact service references. Treat each input file as a snapshot. The catalog returns JSON with a status and cited claims. An unverified relationship means that the loaded records did not establish it. A verified list reflects the records supplied to that run.
+
+## Phase 1 catalog accuracy
+
+The benchmark exercises CSV fact rows and Backstage YAML and JSON descriptors. Use canonical Backstage references such as `component:default/artist-lookup` for descriptor queries. YAML citations give a one-based document number. JSON citations give a one-based object position. CSV citations give a line number.
+
+- Controlled scale suite. Eight files per format, 4,096 services and 8,192 facts per format. It checks 32 exact answers per format and the file and position for every returned citation.
+- Public-source suite. Nineteen pinned descriptors from Backstage and its demo deployment, with seven manually checked questions covering ownership, dependency direction, unsupported claims, and citations in multi-document YAML.
+- Reproduction. Run `cargo test --test catalog_accuracy_test -- --nocapture` and `python scripts/catalog_corpus.py --binary target/debug/ragc` after a build on Linux. Run the downloader with `--archives` to retain the full pinned upstream repositories under ignored `target/research-corpora`. CI downloads only the descriptors used by the evaluation.
+
+These measurements cover explicitly declared catalog facts. The research still needs independently labeled examples for ambiguous names, unstructured runbooks, source freshness, and caller access.
 
 ## Research measurements
 

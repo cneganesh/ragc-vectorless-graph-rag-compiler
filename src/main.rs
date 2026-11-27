@@ -13,9 +13,9 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Answer a service catalog question from cited CSV records
+    /// Answer a service catalog question from cited records
     Catalog {
-        /// CSV source containing service,relation,value columns
+        /// CSV facts or a Backstage YAML or JSON descriptor
         #[arg(long, required = true)]
         source: Vec<PathBuf>,
         #[command(subcommand)]

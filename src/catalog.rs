@@ -18,10 +18,13 @@ struct Fact {
     value: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, PartialEq, Eq)]
 struct Citation {
     file: PathBuf,
-    line: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    line: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    document: Option<usize>,
 }
 
 #[derive(Serialize)]
@@ -63,7 +66,11 @@ pub fn answer_catalog(
     paths.sort();
     paths.dedup();
     for path in &paths {
-        collect_claims(path, question, &mut claims)?;
+        match path.extension().and_then(|extension| extension.to_str()) {
+            Some("yaml" | "yml") => collect_descriptors(path, false, question, &mut claims)?,
+            Some("json") => collect_descriptors(path, true, question, &mut claims)?,
+            _ => collect_claims(path, question, &mut claims)?,
+        }
     }
     let status = match claims.len() {
         0 => Status::Unverified,
@@ -107,11 +114,124 @@ fn collect_claims(
         if let Some(value) = matching_value(&fact, question) {
             claims.entry(value.to_string()).or_default().push(Citation {
                 file: path.to_path_buf(),
-                line: position,
+                line: Some(position),
+                document: None,
             });
         }
     }
     Ok(())
+}
+
+#[derive(Deserialize)]
+struct Descriptor {
+    #[serde(rename = "apiVersion")]
+    api_version: String,
+    kind: String,
+    metadata: Metadata,
+    spec: Option<DescriptorSpec>,
+}
+
+#[derive(Deserialize)]
+struct Metadata {
+    name: String,
+    namespace: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct DescriptorSpec {
+    owner: Option<String>,
+    #[serde(rename = "dependsOn", default)]
+    depends_on: Vec<String>,
+}
+
+fn collect_descriptors(
+    path: &Path,
+    json: bool,
+    question: CatalogQuestion<'_>,
+    claims: &mut BTreeMap<String, Vec<Citation>>,
+) -> Result<(), String> {
+    let contents = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut descriptors = Vec::new();
+    if json {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum JsonCatalog {
+            Single(Descriptor),
+            Multiple(Vec<Descriptor>),
+        }
+        let catalog =
+            serde_json::from_str(&contents).map_err(|e| format!("{}: {e}", path.display()))?;
+        descriptors = match catalog {
+            JsonCatalog::Single(descriptor) => vec![Some(descriptor)],
+            JsonCatalog::Multiple(items) => items.into_iter().map(Some).collect(),
+        };
+    } else {
+        for (index, document) in serde_yaml::Deserializer::from_str(&contents).enumerate() {
+            let descriptor = Option::<Descriptor>::deserialize(document)
+                .map_err(|e| format!("{} document {}: {e}", path.display(), index + 1))?;
+            descriptors.push(descriptor);
+        }
+    }
+    for (index, descriptor) in descriptors.into_iter().enumerate() {
+        let Some(descriptor) = descriptor else {
+            continue;
+        };
+        if descriptor.api_version != "backstage.io/v1alpha1"
+            || !matches!(
+                descriptor.kind.to_ascii_lowercase().as_str(),
+                "component" | "resource"
+            )
+        {
+            continue;
+        }
+        let namespace = descriptor
+            .metadata
+            .namespace
+            .as_deref()
+            .unwrap_or("default");
+        let service = entity_reference(&descriptor.metadata.name, &descriptor.kind, namespace);
+        let Some(spec) = descriptor.spec else {
+            continue;
+        };
+        for (relation, raw_value) in spec
+            .owner
+            .into_iter()
+            .map(|value| (Relation::Owner, value))
+            .chain(
+                spec.depends_on
+                    .into_iter()
+                    .map(|value| (Relation::DependsOn, value)),
+            )
+        {
+            let (kind, default_namespace) = match relation {
+                Relation::Owner => ("group", "default"),
+                Relation::DependsOn => ("component", namespace),
+            };
+            let fact = Fact {
+                service: service.clone(),
+                relation,
+                value: entity_reference(&raw_value, kind, default_namespace),
+            };
+            if let Some(value) = matching_value(&fact, question) {
+                let evidence = claims.entry(value.to_string()).or_default();
+                let citation = Citation {
+                    file: path.to_path_buf(),
+                    line: None,
+                    document: Some(index + 1),
+                };
+                if evidence.last() != Some(&citation) {
+                    evidence.push(citation);
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn entity_reference(value: &str, kind: &str, namespace: &str) -> String {
+    let (kind, name) = value.trim().split_once(':').unwrap_or((kind, value.trim()));
+    let (namespace, name) = name.split_once('/').unwrap_or((namespace, name));
+    format!("{kind}:{namespace}/{name}").to_ascii_lowercase()
 }
 
 fn matching_value<'a>(fact: &'a Fact, question: CatalogQuestion<'_>) -> Option<&'a str> {
