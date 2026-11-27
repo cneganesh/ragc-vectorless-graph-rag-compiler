@@ -7,7 +7,7 @@ RAGC investigates how often enterprise questions can be answered from checkable 
 | 0. Establish a baseline | Verified on Linux | Commit 6cda138 reported 65 tests passing. Office tests did not exercise parsing. |
 | 1. Answer service catalog questions | Verified on Linux | A synthetic demo returns owners, inbound dependencies, conflicting claims, and an explicit unverified result. Every returned claim cites its CSV file and record line. [Passing CI run for 852aba4](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46062213700). |
 | 2. Test changes and access | Verified on Linux | Versioned snapshots, withdrawals, freshness, and caller groups control which claims and citations can be returned. [Passing CI run for ab1f7d9](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46064303069). |
-| 3. Measure retrieval and routing | Structured and retrieval benchmarks verified. Generation verification pending. | Build independently labeled held-out cases from realistic synthetic sources. Compare SQLite, BM25, embedding retrieval, and graph traversal. Test a simple evidence rule that chooses local answers, clarification, or a model fallback. |
+| 3. Measure retrieval and routing | Structured, retrieval, and generation benchmarks verified. Generation reliability below pilot readiness. | Build independently labeled held-out cases from realistic synthetic sources. Compare SQLite, BM25, embedding retrieval, and graph traversal. Test a simple evidence rule that chooses local answers, clarification, or a model fallback. |
 | 4. Pilot one enterprise workflow | Conditional | Use approved sources, review disagreements with domain owners, and run in shadow mode first. Consider integration onboarding after ownership and dependency answers meet the agreed quality, latency, and cost targets. |
 
 ## Run the first demonstration
@@ -103,6 +103,17 @@ The **RAGC generation experiment** workflow compares the same local Qwen2.5-0.5B
 The benchmark reports required facts, exact citation sets, supported answers, abstentions, invalid output, elapsed query time, and tokens and seconds per supported answer. The answer rubric is a conservative phrase and citation check. It can miss paraphrases or accept an answer that includes extra claims, so review the saved raw results before generalizing. Evidence eligibility is checked before any passage is sent. Results on this small synthetic set do not establish deployment accuracy or cloud savings.
 
 Open the workflow summary for aggregate results and download the **runbook-generation-results** artifact for raw per-question outputs. The workflow starts automatically when its inputs change and can also be run manually. Inference timings exclude downloads and index setup.
+
+The first Linux run completed all 100 calls and used 20,062 of the 86,400 budgeted tokens. [Verified run for 78fd391](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46067278308).
+
+| Evidence input | Supported answers | Correct abstentions | Unsupported answers | Invalid responses | Tokens per supported answer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BM25 | 2/19 | 0/6 | 21 | 2 | 2,667 |
+| BM25 plus graph | 2/19 | 0/6 | 22 | 1 | 2,676 |
+| MiniLM | 1/19 | 0/6 | 20 | 4 | 5,413 |
+| Oracle | 7/19 | 0/6 | 11 | 7 | 566 |
+
+Graph retrieval improved passage coverage in the earlier experiment. The same graph arm tied BM25 on supported answers with this generator. The oracle's low score and failed abstentions show that retrieval alone cannot establish reliable answers with this model and prompt. Before testing a larger corpus or claiming cost savings, compare the same oracle cases with a stronger model and an explicit decision to abstain when evidence is insufficient. Manually review a sample of both model outputs and rubric decisions.
 
 ## Research measurements
 
