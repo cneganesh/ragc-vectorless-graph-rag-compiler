@@ -1,0 +1,456 @@
+{
+  "documents": [
+    {
+      "id": "dispatch-old",
+      "source": "dispatch",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "Parcel Desk routes events to West Queue."
+    },
+    {
+      "id": "dispatch-current",
+      "source": "dispatch",
+      "effective_at": 200,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "Parcel Desk routes events to East Queue."
+    },
+    {
+      "id": "east",
+      "source": "east",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "The on-call team for East Queue is Fulfillment Ops."
+    },
+    {
+      "id": "west",
+      "source": "west",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "The on-call team for West Queue is Shipping Ops."
+    },
+    {
+      "id": "stock",
+      "source": "stock",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "The on-call team for Stock Console is Warehouse Support."
+    },
+    {
+      "id": "stock-conflict",
+      "source": "stock-extra",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "leads"
+      ],
+      "text": "The on-call team for Stock Console is Logistics Engineering."
+    },
+    {
+      "id": "checkout",
+      "source": "checkout",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "The on-call team for Receipt Archive is Commerce Support."
+    },
+    {
+      "id": "risk",
+      "source": "risk",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "risk"
+      ],
+      "text": "The on-call team for Review Desk is Risk Escalations."
+    },
+    {
+      "id": "retention",
+      "source": "retention",
+      "effective_at": 100,
+      "expires_at": 230,
+      "audience": [
+        "staff"
+      ],
+      "text": "The on-call team for Archive Queue is Records Operations."
+    },
+    {
+      "id": "catalog",
+      "source": "catalog",
+      "effective_at": 260,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "The on-call team for Catalog Publisher is Metadata Ops."
+    },
+    {
+      "id": "inventory",
+      "source": "inventory",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "For Inventory Bridge incidents, page the Data Platform rotation first."
+    },
+    {
+      "id": "invoice",
+      "source": "invoice",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "Invoices arrive first at the Billing Intake service before reconciliation."
+    },
+    {
+      "id": "fulfillment",
+      "source": "fulfillment",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "Payment Events routes events to Fulfillment Ledger."
+    },
+    {
+      "id": "fulfillment-team",
+      "source": "fulfillment-team",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "For an incident in Fulfillment Ledger, the primary paging contact is Settlement Operations."
+    },
+    {
+      "id": "collector",
+      "source": "collector",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "The on-call team for Signal Collector is Observability."
+    },
+    {
+      "id": "notes",
+      "source": "notes",
+      "effective_at": 100,
+      "expires_at": 500,
+      "audience": [
+        "staff"
+      ],
+      "text": "East Queue has a retry limit. Signal Collector exports the queue depth every five minutes."
+    }
+  ],
+  "questions": [
+    {
+      "id": "current-route",
+      "operation": "destination",
+      "entity": "Parcel Desk",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "question": "Where does Parcel Desk send events now?",
+      "packet": [
+        "dispatch-old",
+        "dispatch-current",
+        "notes"
+      ],
+      "answer": "East Queue",
+      "evidence": [
+        "dispatch-current"
+      ]
+    },
+    {
+      "id": "historical-route",
+      "operation": "destination",
+      "entity": "Parcel Desk",
+      "as_of": 199,
+      "groups": [
+        "staff"
+      ],
+      "question": "Which queue received Parcel Desk events at this time?",
+      "packet": [
+        "dispatch-current",
+        "dispatch-old",
+        "notes"
+      ],
+      "answer": "West Queue",
+      "evidence": [
+        "dispatch-old"
+      ]
+    },
+    {
+      "id": "current-downstream",
+      "operation": "downstream_owner",
+      "entity": "Parcel Desk",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "question": "Who owns the on-call rotation for the service downstream from Parcel Desk?",
+      "packet": [
+        "dispatch-current",
+        "east",
+        "west"
+      ],
+      "answer": "Fulfillment Ops",
+      "evidence": [
+        "dispatch-current",
+        "east"
+      ]
+    },
+    {
+      "id": "stock-visible",
+      "operation": "owner",
+      "entity": "Stock Console",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "question": "Who is on call for Stock Console?",
+      "packet": [
+        "stock-conflict",
+        "stock",
+        "collector"
+      ],
+      "answer": "Warehouse Support",
+      "evidence": [
+        "stock"
+      ]
+    },
+    {
+      "id": "stock-conflict",
+      "operation": "owner",
+      "entity": "Stock Console",
+      "as_of": 220,
+      "groups": [
+        "staff",
+        "leads"
+      ],
+      "question": "Which single team is on call for Stock Console?",
+      "packet": [
+        "stock",
+        "stock-conflict",
+        "collector"
+      ],
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "near-name",
+      "operation": "owner",
+      "entity": "Receipt Archive EU",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "question": "Who is on call for Receipt Archive EU?",
+      "packet": [
+        "checkout",
+        "east"
+      ],
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "review-restricted",
+      "operation": "owner",
+      "entity": "Review Desk",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "question": "Who is on call for Review Desk?",
+      "packet": [
+        "risk",
+        "stock",
+        "checkout"
+      ],
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "review-authorized",
+      "operation": "owner",
+      "entity": "Review Desk",
+      "as_of": 220,
+      "groups": [
+        "risk"
+      ],
+      "question": "Who is on call for Review Desk?",
+      "packet": [
+        "risk",
+        "notes"
+      ],
+      "answer": "Risk Escalations",
+      "evidence": [
+        "risk"
+      ]
+    },
+    {
+      "id": "archive-expired",
+      "operation": "owner",
+      "entity": "Archive Queue",
+      "as_of": 230,
+      "groups": [
+        "staff"
+      ],
+      "question": "Who is on call for Archive Queue now?",
+      "packet": [
+        "retention",
+        "west",
+        "notes"
+      ],
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "catalog-future",
+      "operation": "owner",
+      "entity": "Catalog Publisher",
+      "as_of": 259,
+      "groups": [
+        "staff"
+      ],
+      "question": "Who is on call for Catalog Publisher now?",
+      "packet": [
+        "catalog",
+        "collector",
+        "notes"
+      ],
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "catalog-active",
+      "operation": "owner",
+      "entity": "Catalog Publisher",
+      "as_of": 260,
+      "groups": [
+        "staff"
+      ],
+      "question": "Who is on call for Catalog Publisher now?",
+      "packet": [
+        "catalog",
+        "collector",
+        "notes"
+      ],
+      "answer": "Metadata Ops",
+      "evidence": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "inventory-paraphrase",
+      "operation": "owner",
+      "entity": "Inventory Bridge",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "question": "Who should I page for an Inventory Bridge outage?",
+      "packet": [
+        "inventory",
+        "east"
+      ],
+      "answer": "Data Platform",
+      "evidence": [
+        "inventory"
+      ]
+    },
+    {
+      "id": "invoice-paraphrase",
+      "operation": "destination",
+      "entity": "Invoice Events",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "question": "Which service receives invoices first?",
+      "packet": [
+        "invoice",
+        "notes"
+      ],
+      "answer": "Billing Intake",
+      "evidence": [
+        "invoice"
+      ]
+    },
+    {
+      "id": "fulfillment-paraphrase",
+      "operation": "downstream_owner",
+      "entity": "Payment Events",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "question": "Who handles incidents in the service that receives Payment Events?",
+      "packet": [
+        "fulfillment",
+        "fulfillment-team",
+        "collector"
+      ],
+      "answer": "Settlement Operations",
+      "evidence": [
+        "fulfillment",
+        "fulfillment-team"
+      ]
+    },
+    {
+      "id": "missing-route",
+      "operation": "destination",
+      "entity": "Signal Collector",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "question": "What is the event routing destination for Signal Collector?",
+      "packet": [
+        "collector",
+        "notes",
+        "dispatch-current"
+      ],
+      "answer": null,
+      "evidence": []
+    },
+    {
+      "id": "collector-owner",
+      "operation": "owner",
+      "entity": "Signal Collector",
+      "as_of": 220,
+      "groups": [
+        "staff"
+      ],
+      "question": "Which team covers the Signal Collector on-call rotation?",
+      "packet": [
+        "collector",
+        "notes"
+      ],
+      "answer": "Observability",
+      "evidence": [
+        "collector"
+      ]
+    }
+  ]
+}
