@@ -7,7 +7,8 @@ use ragc::storage::GraphStore;
 fn test_compile_generates_workspace() {
     let input = PathBuf::from("tests/fixtures/docs/example.txt");
     let schema = PathBuf::from("tests/fixtures/schema.yaml");
-    let out = PathBuf::from("tests/fixtures/out");
+    let temp_dir = tempfile::tempdir().unwrap();
+    let out = temp_dir.path().join("workspace");
 
     // Clean up previous test output
     let _ = std::fs::remove_dir_all(&out);
@@ -31,7 +32,8 @@ fn test_update_workspace() {
     // First compile a workspace
     let input = PathBuf::from("tests/fixtures/docs/example.txt");
     let schema = PathBuf::from("tests/fixtures/schema.yaml");
-    let workspace = PathBuf::from("tests/fixtures/out");
+    let temp_dir = tempfile::tempdir().unwrap();
+    let workspace = temp_dir.path().join("workspace");
 
     // Clean up
     let _ = std::fs::remove_dir_all(&workspace);
@@ -50,5 +52,6 @@ fn test_update_workspace() {
     // Load and verify
     let store = GraphStore::load(&workspace).expect("should load workspace");
     // Should have Person and Organization entities from the doc
-    assert!(!store.nodes.is_empty(), "Should have extracted nodes from example.txt");
+    assert_eq!(store.nodes.len(), 5);
+    assert_eq!(store.edges.len(), 3, "Replaying the import must not duplicate edges");
 }

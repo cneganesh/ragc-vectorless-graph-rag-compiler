@@ -26,13 +26,13 @@ fn test_binary_format_generated() {
     // Load binary and verify
     let compiled = CompiledWorkspace::load(&bin_path).expect("load binary should succeed");
 
-    assert_eq!(compiled.nodes.len(), 3, "Should have 3 nodes (2 Person + 1 Organization)");
-    assert_eq!(compiled.count_by_type("Person"), 2, "Should have 2 Person entities");
-    assert_eq!(compiled.count_by_type("Organization"), 1, "Should have 1 Organization entity");
+    assert_eq!(compiled.nodes.len(), 5, "Should have 3 people and 2 organizations");
+    assert_eq!(compiled.count_by_type("Person"), 3, "Should have 3 Person entities");
+    assert_eq!(compiled.count_by_type("Organization"), 2, "Should have 2 Organization entities");
 
     // Verify count matches
     let count = run_with_count(&workspace, "entities Person").expect("count should succeed");
-    assert_eq!(count, 2, "Count should match");
+    assert_eq!(count, 3, "Count should match");
 }
 
 #[test]
@@ -47,10 +47,10 @@ fn test_count_via_binary() {
 
     // Count via binary
     let person_count = run_with_count(&workspace, "entities Person").unwrap();
-    assert!(person_count >= 2, "Should find at least 2 Person entities");
+    assert_eq!(person_count, 3);
 
     let org_count = run_with_count(&workspace, "entities Organization").unwrap();
-    assert!(org_count >= 1, "Should find at least 1 Organization");
+    assert_eq!(org_count, 2);
 
     // Count multiple types
     let multi_count = run_with_count(&workspace, "entities Person, Organization").unwrap();

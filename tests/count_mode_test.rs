@@ -18,9 +18,8 @@ fn create_test_workspace_with_nodes(nodes: Vec<(String, String)>, edges: Vec<(St
 }
 
 /// Helper to compile and return workspace path
-fn compile_test_workspace(input: &PathBuf, schema: &PathBuf) -> std::path::PathBuf {
-    let out = PathBuf::from("tests/fixtures/out_count_test_temp");
-    let _ = std::fs::remove_dir_all(&out);
+fn compile_test_workspace(input: &PathBuf, schema: &PathBuf, temp_dir: &tempfile::TempDir) -> std::path::PathBuf {
+    let out = temp_dir.path().join("workspace");
     compile(input, schema, &out).expect("compile should succeed");
     out
 }
@@ -33,7 +32,8 @@ fn compile_test_workspace(input: &PathBuf, schema: &PathBuf) -> std::path::PathB
 fn test_count_returns_correct_number_of_entities() {
     let input = PathBuf::from("tests/fixtures/docs/example.txt");
     let schema = PathBuf::from("tests/fixtures/schema.yaml");
-    let workspace = compile_test_workspace(&input, &schema);
+    let temp_dir = tempfile::tempdir().unwrap();
+    let workspace = compile_test_workspace(&input, &schema, &temp_dir);
 
     // "entities Person" should return count of all Persons
     let result = run_with_count(&workspace, "entities Person");
@@ -51,7 +51,8 @@ fn test_count_returns_correct_number_of_entities() {
 fn test_count_returns_exact_count_from_json_output() {
     let input = PathBuf::from("tests/fixtures/docs/example.txt");
     let schema = PathBuf::from("tests/fixtures/schema.yaml");
-    let workspace = compile_test_workspace(&input, &schema);
+    let temp_dir = tempfile::tempdir().unwrap();
+    let workspace = compile_test_workspace(&input, &schema, &temp_dir);
 
     // Run with Text output to get actual entities
     let text_result = run(&workspace, "entities Person", OutputFormat::Text);
@@ -85,7 +86,8 @@ fn test_count_returns_exact_count_from_json_output() {
 fn test_count_with_filter() {
     let input = PathBuf::from("tests/fixtures/docs/example.txt");
     let schema = PathBuf::from("tests/fixtures/schema.yaml");
-    let workspace = compile_test_workspace(&input, &schema);
+    let temp_dir = tempfile::tempdir().unwrap();
+    let workspace = compile_test_workspace(&input, &schema, &temp_dir);
 
     // "entities Person where name=Alice" should return count of 1 (or 0 if no match)
     let result = run_with_count(&workspace, "entities Person where name=Alice");
@@ -102,7 +104,8 @@ fn test_count_with_filter() {
 fn test_count_filter_no_match() {
     let input = PathBuf::from("tests/fixtures/docs/example.txt");
     let schema = PathBuf::from("tests/fixtures/schema.yaml");
-    let workspace = compile_test_workspace(&input, &schema);
+    let temp_dir = tempfile::tempdir().unwrap();
+    let workspace = compile_test_workspace(&input, &schema, &temp_dir);
 
     // Query for non-existent entity should return 0
     let result = run_with_count(&workspace, "entities Person where name=NonExistentName12345");
@@ -121,7 +124,8 @@ fn test_count_filter_no_match() {
 fn test_count_with_multi_entity_query() {
     let input = PathBuf::from("tests/fixtures/docs/example.txt");
     let schema = PathBuf::from("tests/fixtures/schema.yaml");
-    let workspace = compile_test_workspace(&input, &schema);
+    let temp_dir = tempfile::tempdir().unwrap();
+    let workspace = compile_test_workspace(&input, &schema, &temp_dir);
 
     // "entities Person, Organization" should count both entity types
     let result = run_with_count(&workspace, "entities Person, Organization");
@@ -177,7 +181,8 @@ fn test_count_multi_entity_sum() {
 fn test_count_does_not_modify_data_after_query() {
     let input = PathBuf::from("tests/fixtures/docs/example.txt");
     let schema = PathBuf::from("tests/fixtures/schema.yaml");
-    let workspace = compile_test_workspace(&input, &schema);
+    let temp_dir = tempfile::tempdir().unwrap();
+    let workspace = compile_test_workspace(&input, &schema, &temp_dir);
 
     // Get initial count
     let initial_count = run_with_count(&workspace, "entities Person").unwrap();
@@ -261,7 +266,8 @@ fn test_count_empty_result() {
 fn test_count_json_output_consistency() {
     let input = PathBuf::from("tests/fixtures/docs/example.txt");
     let schema = PathBuf::from("tests/fixtures/schema.yaml");
-    let workspace = compile_test_workspace(&input, &schema);
+    let temp_dir = tempfile::tempdir().unwrap();
+    let workspace = compile_test_workspace(&input, &schema, &temp_dir);
 
     // Get count via run_with_count
     let count = run_with_count(&workspace, "entities Person").unwrap();
@@ -349,7 +355,8 @@ fn test_count_cli_output_format() {
     // Verify that run_with_count returns a simple integer that can be printed
     let input = PathBuf::from("tests/fixtures/docs/example.txt");
     let schema = PathBuf::from("tests/fixtures/schema.yaml");
-    let workspace = compile_test_workspace(&input, &schema);
+    let temp_dir = tempfile::tempdir().unwrap();
+    let workspace = compile_test_workspace(&input, &schema, &temp_dir);
 
     let count = run_with_count(&workspace, "entities Person").unwrap();
 
