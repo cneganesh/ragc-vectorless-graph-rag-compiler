@@ -24,4 +24,4 @@ jobs:
           cargo --version
 
       - name: Build and run tests
-        run: cargo test --locked
+        run: cargo test
