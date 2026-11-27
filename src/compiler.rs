@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::binary::{compile_to_rustc, BinaryOptions};
-use crate::ingest::{ingest_csv, ingest_pdf, ingest_sql, ingest_text};
+use crate::ingest::{ingest_csv, ingest_office, ingest_pdf, ingest_sql, ingest_text};
 use crate::parser::{tokenize, Token};
 use crate::schema::load_schema;
 use crate::storage::{Edge, GraphStore, Node};
@@ -191,10 +191,9 @@ fn load_file_content(path: &Path) -> Result<String, String> {
                 }
             }
         }
-        Some("csv") | Some("xls") | Some("xlsx") => ingest_csv(path),
+        Some("csv") => ingest_csv(path),
         Some("sql") => ingest_sql(path),
         Some("txt") | Some("md") | Some("json") | None => ingest_text(path),
-        // Office formats - use office_oxide
         Some("docx") | Some("doc") | Some("pptx") | Some("ppt") | Some("xls") | Some("xlsx") => {
             let content = ingest_office(path)?;
             eprintln!("Extracted text from Office document: {}", path.display());

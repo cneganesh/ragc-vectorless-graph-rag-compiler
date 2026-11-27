@@ -5,29 +5,9 @@ pub fn ingest_text(path: &Path) -> Result<String, String> {
     fs::read_to_string(path).map_err(|e| format!("Failed to read text file: {}", e))
 }
 
-/// Extract text from Office documents (DOCX, XLSX, PPTX, DOC, XLS, PPT)
+/// Report that Office extraction is unavailable in this build.
 pub fn ingest_office(path: &Path) -> Result<String, String> {
-    use office_oxide::Document;
-
-    let doc = Document::open(path).map_err(|e| format!("Failed to open Office document: {}", e))?;
-
-    let mut text = String::new();
-
-    // Get plain text
-    text.push_str(&doc.plain_text());
-    text.push('\n');
-
-    // Get markdown representation (includes formatting)
-    let markdown = doc
-        .to_markdown()
-        .map_err(|e| format!("Failed to extract markdown: {}", e))?;
-
-    if !markdown.is_empty() && markdown != text {
-        text.push_str("\n--- Markdown ---\n");
-        text.push_str(&markdown);
-    }
-
-    Ok(text)
+    Err(format!("Office document ingestion is unavailable: {}", path.display()))
 }
 
 pub fn ingest_pdf(path: &Path) -> Result<String, String> {

@@ -251,8 +251,8 @@ impl CompiledWorkspace {
         for edge in &self.edges {
             store.edges.push(edge.clone());
 
-            let from_idx = *store.node_indices.get(&edge.from).unwrap_or(Index::new(0));
-            let to_idx = *store.node_indices.get(&edge.to).unwrap_or(Index::new(0));
+            let from_idx = *store.node_indices.get(&edge.from).unwrap_or(&NodeIndex::new(0));
+            let to_idx = *store.node_indices.get(&edge.to).unwrap_or(&NodeIndex::new(0));
             store.graph.add_edge(
                 from_idx,
                 to_idx,

@@ -3,7 +3,7 @@ use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 
-use petgraph::graph::{Graph, NodeIndex};
+use petgraph::graph::Graph;
 
 /// Re-export NodeIndex for external use
 pub use petgraph::graph::NodeIndex;
