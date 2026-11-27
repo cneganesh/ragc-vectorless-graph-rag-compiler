@@ -132,10 +132,25 @@ A spot review confirmed two errors in the smaller baseline. It inferred a queue 
 
 The next experiment should test a compact answer format and an explicit evidence sufficiency decision before paying for generation. Use a separate evaluation split before adopting either change. Download the `oracle-calibration-qwen-0.5b` and `oracle-calibration-qwen-1.5b` artifacts for per-question output.
 
+## Phase 3 compact answers and evidence checks
+
+The [Linux evidence-gate run for 2bd0746](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46069471107) used 16 fresh synthetic questions and identical, manually selected evidence packets for all four arms. Packets were filtered by effective snapshot and caller group before any model input was assembled. The typed checks recognize explicit on-call and routing statements, including a two-passage downstream-owner lookup. They abstain when a required statement is missing or conflicts. The gate replay counts the model calls the policy would have allowed and rejects returned names or citations that fail the typed proof. The direct arm returns the same proof without calling a model.
+
+| Approach | Supported answers | Correct abstentions | Unsupported answers | Invalid responses | Model calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standard model prompt | 8/10 | 4/6 | 4 | 0 | 16 |
+| Compact model prompt | 9/10 | 0/6 | 3 | 4 | 16 |
+| Compact model with evidence check | 5/10 | 6/6 | 0 | 0 | 7 |
+| Direct evidence rules | 7/10 | 6/6 | 0 | 0 | 0 |
+
+The direct rules resolved more questions than putting the model behind the same proof check. They missed the three answerable paraphrase cases. The benchmark covered fixed evidence packets and three typed query operations, so it leaves end-to-end retrieval, intent parsing, wider language coverage, and operating costs outside the measured result. The compact prompt and lower output cap changed together. Higher supported-answer coverage under that setting came with weaker abstention behavior.
+
+Keep the direct route for narrow, verifiable operations in the next prototype. Evaluate a separate route for paraphrased runbook evidence on independently labeled documents, with acceptance criteria set before the run. Continue to keep these results scoped to the synthetic dataset.
+
 ## Research measurements
 
 Record corpus and source versions, baseline and model versions, configuration, test split, and commands with each report. Compare exact answer correctness, citation support, coverage, wrong-answer rate among answered requests, cold and warm p50/p95 latency, and cost per correct answer. Charge ingestion, refresh, and fallback usage to the evaluated workload. Use the same generator and rubric on arms that require generation. Establish thresholds with pilot owners before grading results. If a simple baseline meets the goal, use its implementation and keep investigating where source evidence changes the routing decision.
 
 ## Resume work
 
-Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Use the oracle calibration report to test a shorter answer format and an evidence sufficiency rule on a new evaluation split. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
+Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Use the evidence-check results to define a direct-answer workflow and a separate evaluation for paraphrased runbook evidence. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
