@@ -96,24 +96,25 @@ impl GraphStore {
         );
     }
 
-    /// Get neighbors of a node by ID
+    /// Get the other endpoint and label of each incident edge.
     pub fn neighbors(&self, id: &str) -> Vec<(String, String)> {
-        match self.node_indices.get(id) {
-            Some(&idx) => self
-                .graph
-                .neighbors(idx)
-                .map(|neighbor| {
-                    let node = &self.graph[neighbor];
-                    let (label, _weight) = self
-                        .graph
-                        .edge_weight(self.graph.find_edge(idx, neighbor).unwrap())
-                        .map(|e| (e.label.clone(), e.weight))
-                        .unwrap_or_default();
-                    (node.id.clone(), label)
-                })
-                .collect(),
-            None => Vec::new(),
-        }
+        use petgraph::visit::EdgeRef;
+        use petgraph::Direction::{Incoming, Outgoing};
+
+        let Some(&index) = self.node_indices.get(id) else {
+            return Vec::new();
+        };
+        self.graph
+            .edges_directed(index, Outgoing)
+            .map(|edge| (edge.target(), edge.weight()))
+            .chain(
+                self.graph
+                    .edges_directed(index, Incoming)
+                    .filter(|edge| edge.source() != index)
+                    .map(|edge| (edge.source(), edge.weight())),
+            )
+            .map(|(other, edge)| (self.graph[other].id.clone(), edge.label.clone()))
+            .collect()
     }
 
     /// Find shortest path between two nodes using A*

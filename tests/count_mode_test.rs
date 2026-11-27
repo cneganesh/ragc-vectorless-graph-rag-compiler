@@ -310,6 +310,15 @@ fn test_count_neighbors_with_filter() {
     let filtered_neighbors = run_with_count(&workspace, "neighbors Organization_1 where relation=employed_by").unwrap();
     assert_eq!(filtered_neighbors, 2);
 
+    let store = GraphStore::load(&workspace).unwrap();
+    ragc::compile_to_rustc(&store, &workspace, &ragc::BinaryOptions::default()).unwrap();
+    assert_eq!(
+        run_with_count(&workspace, "neighbors Organization_1 where relation=employed_by").unwrap(),
+        filtered_neighbors
+    );
+    let _ = std::fs::remove_file(workspace.with_extension("bin"));
+    let _ = std::fs::remove_file(workspace.with_extension("rustc"));
+
     // Count with non-existent relation filter should return 0
     let no_match = run_with_count(&workspace, "neighbors Organization_1 where relation=nonexistent_relation").unwrap();
     assert_eq!(no_match, 0);

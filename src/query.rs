@@ -173,12 +173,10 @@ fn run_compiled_count(
             id,
             relation_filter,
         } => {
-            let neighbors: Vec<_> = compiled.get_neighbors(&id);
-            if let Some(rel) = relation_filter {
-                Ok(neighbors.iter().filter(|e| e.label == rel).count())
-            } else {
-                Ok(neighbors.len())
-            }
+            Ok(compiled.edges.iter().filter(|edge| {
+                (edge.from == id || edge.to == id)
+                    && relation_filter.as_deref().map_or(true, |label| edge.label == label)
+            }).count())
         }
         Query::Path(from, to) => {
             // For binary format, we need GraphStore for pathfinding
@@ -266,11 +264,10 @@ pub fn parse_query(text: &str) -> Query {
             relation_filter: None,
         }
     } else if text_lower.starts_with("path ") {
-        let parts: Vec<&str> = text_trimmed["path ".len()..].split(" -> ").collect();
-        if parts.len() == 2 {
-            Query::Path(parts[0].trim().to_string(), parts[1].trim().to_string())
-        } else {
-            Query::Unknown(text.to_string())
+        let parts: Vec<_> = text_trimmed["path ".len()..].split_whitespace().collect();
+        match parts.as_slice() {
+            [from, to] | [from, "->", to] => Query::Path(from.to_string(), to.to_string()),
+            _ => Query::Unknown(text.to_string()),
         }
     } else if text_lower.starts_with("find ") || text_lower.starts_with("search ") {
         // Natural language: "find Person related to Organization"
