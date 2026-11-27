@@ -115,10 +115,27 @@ The first Linux run completed all 100 calls and used 20,062 of the 86,400 budget
 
 Graph retrieval improved passage coverage in the earlier experiment. The same graph arm tied BM25 on supported answers with this generator. The oracle's low score and failed abstentions show that retrieval alone cannot establish reliable answers with this model and prompt. Before testing a larger corpus or claiming cost savings, compare the same oracle cases with a stronger model and an explicit decision to abstain when evidence is insufficient. Manually review a sample of both model outputs and rubric decisions.
 
+## Phase 3 oracle calibration and abstention
+
+The [Linux calibration run for 6cd6257](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46068165834) held the prompt, quantization class, engine, and budget constant. Each model ran 19 answerable cases with labeled passages, six unsupported cases with empty context, and those same six with visible BM25 distractors. Each model had a maximum of 31 calls and 26,784 tokens.
+
+| Qwen2.5 checkpoint | Oracle supported answers | Empty-context abstentions | Distractor abstentions | Oracle seconds per supported answer |
+| --- | ---: | ---: | ---: | ---: |
+| 0.5B Instruct Q4_K_M | 8/19 | 0/6 | 0/6 | 3.69 |
+| 1.5B Instruct Q4_K_M | 8/19 | 3/6 | 3/6 | 7.15 |
+
+The smaller model answered all six distractor questions without support. The larger model returned one unsupported answer, three valid abstentions, and two invalid responses. The larger checkpoint improved distractor handling while taking nearly twice as long per supported oracle answer in this run. The smaller model's oracle score was 7/19 in the earlier mixed-retrieval run and 8/19 here.
+
+The counterfactual empty-context rule would abstain before invoking either model, skipping six calls and 800 tokens for the smaller checkpoint or 687 for the larger one. This protects only an empty retrieval result. The distractor cases show why relevance and support require a separate check.
+
+A spot review confirmed two errors in the smaller baseline. It inferred a queue retention policy from a passage about queue depth and answered a restricted fraud question from unrelated documents. The larger model correctly abstained on both. On the European Checkout chain, the larger model named the required entities but also copied extra runbook instructions and ran out of tokens mid-citation. The invalid-output score reflects an unusable response even when the text contains the right facts.
+
+The next experiment should test a compact answer format and an explicit evidence sufficiency decision before paying for generation. Use a separate evaluation split before adopting either change. Download the `oracle-calibration-qwen-0.5b` and `oracle-calibration-qwen-1.5b` artifacts for per-question output.
+
 ## Research measurements
 
 Record corpus and source versions, baseline and model versions, configuration, test split, and commands with each report. Compare exact answer correctness, citation support, coverage, wrong-answer rate among answered requests, cold and warm p50/p95 latency, and cost per correct answer. Charge ingestion, refresh, and fallback usage to the evaluated workload. Use the same generator and rubric on arms that require generation. Establish thresholds with pilot owners before grading results. If a simple baseline meets the goal, use its implementation and keep investigating where source evidence changes the routing decision.
 
 ## Resume work
 
-Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Inspect the generation report before deciding whether to try a larger model, tighten the abstention rule, or broaden the document set. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
+Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Use the oracle calibration report to test a shorter answer format and an evidence sufficiency rule on a new evaluation split. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
