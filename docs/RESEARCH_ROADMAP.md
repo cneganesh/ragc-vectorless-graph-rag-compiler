@@ -6,7 +6,7 @@ RAGC investigates how often enterprise questions can be answered from checkable 
 | --- | --- | --- |
 | 0. Establish a baseline | Verified on Linux | Commit 6cda138 reported 65 tests passing. Office tests did not exercise parsing. |
 | 1. Answer service catalog questions | Verified on Linux | A synthetic demo returns owners, inbound dependencies, conflicting claims, and an explicit unverified result. Every returned claim cites its CSV file and record line. [Passing CI run for 852aba4](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46062213700). |
-| 2. Test changes and access | Planned | Add versioned snapshots, removal and freshness cases, and caller-specific filtering before claims are assembled. Test that access and freshness restrictions hold for claims and citations. |
+| 2. Test changes and access | Implemented. Linux verification pending. | Versioned snapshots, withdrawals, freshness, and caller groups control which claims and citations can be returned. |
 | 3. Measure retrieval and routing | Planned | Build independently labeled held-out cases from realistic synthetic sources. Compare SQLite, BM25, embedding retrieval, and graph traversal. Test a simple evidence rule that chooses local answers, clarification, or a model fallback. |
 | 4. Pilot one enterprise workflow | Conditional | Use approved sources, review disagreements with domain owners, and run in shadow mode first. Consider integration onboarding after ownership and dependency answers meet the agreed quality, latency, and cost targets. |
 
@@ -34,10 +34,37 @@ The benchmark exercises CSV fact rows and Backstage YAML and JSON descriptors. U
 
 These measurements cover explicitly declared catalog facts. The research still needs independently labeled examples for ambiguous names, unstructured runbooks, source freshness, and caller access.
 
+## Phase 2 versioned and access-scoped evidence
+
+Use a trusted JSON manifest containing an array of snapshots. Each snapshot supplies a source ID, version, file path, effective timestamp, expiry timestamp, and audience groups. Store each version in a separate file. The file path is relative to the manifest unless absolute. Timestamps are Unix seconds and represent an inclusive start and exclusive expiry.
+
+```json
+[
+  {
+    "source": "service-catalog",
+    "version": "v1",
+    "file": "services.csv",
+    "effective_at": 100,
+    "expires_at": 300,
+    "audience": ["staff"]
+  }
+]
+```
+
+```text
+cargo run -- catalog --manifest snapshots.json --as-of 200 --group staff owner Payments
+cargo test --test catalog_snapshot_test -- --nocapture
+```
+
+The latest version effective at the query time supersedes earlier versions. Expired or inaccessible snapshots contribute no facts or citations, even if earlier versions would qualify. A replacement snapshot can withdraw a fact by omitting it. Matching any audience group grants access. An empty audience grants access to nobody. Returned citations identify the source, version, time interval, and position.
+
+Use the manifest and group list from a trusted application. This prototype models access decisions. Production use requires authenticated group claims, a trusted clock, and immutable storage or integrity verification of snapshot bytes.
+
+
 ## Research measurements
 
 Record corpus and source versions, baseline and model versions, configuration, test split, and commands with each report. Compare exact answer correctness, citation support, coverage, wrong-answer rate among answered requests, cold and warm p50/p95 latency, and cost per correct answer. Charge ingestion, refresh, and fallback usage to the evaluated workload. Use the same generator and rubric on arms that require generation. Establish thresholds with pilot owners before grading results. If a simple baseline meets the goal, use its implementation and keep investigating where source evidence changes the routing decision.
 
 ## Resume work
 
-Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. A regression test covers a withdrawn dependency when the CSV is reread. Phase 2 begins by adding explicit version and freshness data, then enforcing caller access before building answers. Keep synthetic data in the repository.
+Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Phase 3 begins with a held-out question set and a SQLite baseline. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.

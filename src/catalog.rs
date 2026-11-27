@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -25,6 +25,8 @@ struct Citation {
     line: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     document: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    snapshot: Option<SnapshotCitation>,
 }
 
 #[derive(Serialize)]
@@ -54,6 +56,93 @@ pub enum CatalogQuestion<'a> {
     Dependency { service: &'a str, target: &'a str },
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Snapshot {
+    source: String,
+    version: String,
+    file: PathBuf,
+    effective_at: u64,
+    expires_at: u64,
+    audience: Vec<String>,
+}
+
+#[derive(Clone, PartialEq, Eq, Serialize)]
+struct SnapshotCitation {
+    source: String,
+    version: String,
+    effective_at: u64,
+    expires_at: u64,
+}
+
+/// Use a trusted manifest and the groups established by the calling application.
+pub fn answer_catalog_at(
+    manifest: &Path,
+    as_of: u64,
+    groups: &[String],
+    question: CatalogQuestion<'_>,
+) -> Result<CatalogAnswer, String> {
+    let contents =
+        std::fs::read(manifest).map_err(|error| format!("{}: {error}", manifest.display()))?;
+    let snapshots: Vec<Snapshot> = serde_json::from_slice(&contents)
+        .map_err(|error| format!("{}: {error}", manifest.display()))?;
+    let mut versions = BTreeSet::new();
+    let mut effective_times = BTreeSet::new();
+    let mut latest = BTreeMap::<&str, &Snapshot>::new();
+    for snapshot in &snapshots {
+        if snapshot.source.trim().is_empty()
+            || snapshot.version.trim().is_empty()
+            || snapshot.file.as_os_str().is_empty()
+            || snapshot.effective_at >= snapshot.expires_at
+            || snapshot
+                .audience
+                .iter()
+                .any(|group| group.trim().is_empty())
+        {
+            return Err("Invalid catalog snapshot metadata".into());
+        }
+        if !versions.insert((&snapshot.source, &snapshot.version))
+            || !effective_times.insert((&snapshot.source, snapshot.effective_at))
+        {
+            return Err("Duplicate catalog snapshot version or effective time".into());
+        }
+        if snapshot.effective_at <= as_of
+            && latest
+                .get(snapshot.source.as_str())
+                .map_or(true, |current| current.effective_at < snapshot.effective_at)
+        {
+            latest.insert(&snapshot.source, snapshot);
+        }
+    }
+
+    let base = manifest.parent().unwrap_or(Path::new(""));
+    let mut claims = BTreeMap::<String, Vec<Citation>>::new();
+    for snapshot in latest.values() {
+        if as_of >= snapshot.expires_at
+            || !snapshot.audience.iter().any(|group| groups.contains(group))
+        {
+            continue;
+        }
+
+        let mut source_claims = BTreeMap::new();
+        collect_source(&base.join(&snapshot.file), question, &mut source_claims)?;
+        let provenance = SnapshotCitation {
+            source: snapshot.source.clone(),
+            version: snapshot.version.clone(),
+            effective_at: snapshot.effective_at,
+            expires_at: snapshot.expires_at,
+        };
+        for (value, mut citations) in source_claims {
+            for citation in &mut citations {
+                citation.file = snapshot.file.clone();
+                citation.snapshot = Some(provenance.clone());
+            }
+            claims.entry(value).or_default().append(&mut citations);
+        }
+    }
+    Ok(finish_answer(claims, question))
+}
+
 pub fn answer_catalog(
     sources: &[PathBuf],
     question: CatalogQuestion<'_>,
@@ -66,12 +155,27 @@ pub fn answer_catalog(
     paths.sort();
     paths.dedup();
     for path in &paths {
-        match path.extension().and_then(|extension| extension.to_str()) {
-            Some("yaml" | "yml") => collect_descriptors(path, false, question, &mut claims)?,
-            Some("json") => collect_descriptors(path, true, question, &mut claims)?,
-            _ => collect_claims(path, question, &mut claims)?,
-        }
+        collect_source(path, question, &mut claims)?;
     }
+    Ok(finish_answer(claims, question))
+}
+
+fn collect_source(
+    path: &Path,
+    question: CatalogQuestion<'_>,
+    claims: &mut BTreeMap<String, Vec<Citation>>,
+) -> Result<(), String> {
+    match path.extension().and_then(|extension| extension.to_str()) {
+        Some("yaml" | "yml") => collect_descriptors(path, false, question, claims),
+        Some("json") => collect_descriptors(path, true, question, claims),
+        _ => collect_claims(path, question, claims),
+    }
+}
+
+fn finish_answer(
+    claims: BTreeMap<String, Vec<Citation>>,
+    question: CatalogQuestion<'_>,
+) -> CatalogAnswer {
     let status = match claims.len() {
         0 => Status::Unverified,
         2.. if matches!(question, CatalogQuestion::Owner { .. }) => Status::Conflicting,
@@ -81,7 +185,7 @@ pub fn answer_catalog(
         .into_iter()
         .map(|(value, evidence)| Claim { value, evidence })
         .collect();
-    Ok(CatalogAnswer { status, claims })
+    CatalogAnswer { status, claims }
 }
 
 fn collect_claims(
@@ -116,6 +220,7 @@ fn collect_claims(
                 file: path.to_path_buf(),
                 line: Some(position),
                 document: None,
+                snapshot: None,
             });
         }
     }
@@ -218,6 +323,7 @@ fn collect_descriptors(
                     file: path.to_path_buf(),
                     line: None,
                     document: Some(index + 1),
+                    snapshot: None,
                 };
                 if evidence.last() != Some(&citation) {
                     evidence.push(citation);

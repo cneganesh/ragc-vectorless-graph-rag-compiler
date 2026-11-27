@@ -36,6 +36,7 @@ jobs:
             echo
             echo '```text'
             cargo test --test catalog_test -- --nocapture
+            cargo test --test catalog_snapshot_test -- --nocapture
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 

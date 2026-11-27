@@ -1,5 +1,5 @@
 use clap::{Parser, Subcommand};
-use ragc::catalog::{answer_catalog, CatalogQuestion};
+use ragc::catalog::{answer_catalog, answer_catalog_at, CatalogQuestion};
 use ragc::{compile, run, run_with_count, update, OutputFormat};
 use std::path::PathBuf;
 
@@ -16,8 +16,21 @@ enum Commands {
     /// Answer a service catalog question from cited records
     Catalog {
         /// CSV facts or a Backstage YAML or JSON descriptor
-        #[arg(long, required = true)]
+        #[arg(
+            long,
+            required_unless_present = "manifest",
+            conflicts_with = "manifest"
+        )]
         source: Vec<PathBuf>,
+        /// Trusted JSON snapshot manifest
+        #[arg(long, requires = "as_of")]
+        manifest: Option<PathBuf>,
+        /// Evaluation timestamp in Unix seconds
+        #[arg(long, requires = "manifest")]
+        as_of: Option<u64>,
+        /// Caller group supplied by the trusted application. Repeat for multiple groups.
+        #[arg(long, requires = "manifest")]
+        group: Vec<String>,
         #[command(subcommand)]
         question: CatalogCommand,
     },
@@ -86,7 +99,13 @@ fn main() {
     let cli = Cli::parse();
 
     match cli.command {
-        Commands::Catalog { source, question } => {
+        Commands::Catalog {
+            source,
+            manifest,
+            as_of,
+            group,
+            question,
+        } => {
             let question = match &question {
                 CatalogCommand::Owner { service } => CatalogQuestion::Owner { service },
                 CatalogCommand::Dependents { service } => CatalogQuestion::Dependents { service },
@@ -94,7 +113,13 @@ fn main() {
                     CatalogQuestion::Dependency { service, target }
                 }
             };
-            match answer_catalog(&source, question)
+            let answer = match (manifest, as_of) {
+                (Some(manifest), Some(as_of)) => {
+                    answer_catalog_at(&manifest, as_of, &group, question)
+                }
+                _ => answer_catalog(&source, question),
+            };
+            match answer
                 .and_then(|answer| serde_json::to_string_pretty(&answer).map_err(|e| e.to_string()))
             {
                 Ok(answer) => println!("{answer}"),
