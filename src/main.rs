@@ -1,4 +1,5 @@
 use clap::{Parser, Subcommand};
+use ragc::catalog::{answer_catalog, CatalogQuestion};
 use ragc::{compile, run, run_with_count, update, OutputFormat};
 use std::path::PathBuf;
 
@@ -12,6 +13,15 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Answer a service catalog question from cited CSV records
+    Catalog {
+        /// CSV source containing service,relation,value columns
+        #[arg(long, required = true)]
+        source: Vec<PathBuf>,
+        #[command(subcommand)]
+        question: CatalogCommand,
+    },
+
     /// Compile documents into a workspace.rag bundle
     Compile {
         /// Input files or directory to compile
@@ -62,21 +72,50 @@ enum Commands {
     },
 }
 
+#[derive(Subcommand)]
+enum CatalogCommand {
+    /// Find the owner of a service
+    Owner { service: String },
+    /// Find services that depend on the named service
+    Dependents { service: String },
+    /// Check whether a service depends on another
+    Dependency { service: String, target: String },
+}
+
 fn main() {
     let cli = Cli::parse();
 
     match cli.command {
-        Commands::Compile {
-            input,
-            schema,
-            out,
-        } => {
+        Commands::Catalog { source, question } => {
+            let question = match &question {
+                CatalogCommand::Owner { service } => CatalogQuestion::Owner { service },
+                CatalogCommand::Dependents { service } => CatalogQuestion::Dependents { service },
+                CatalogCommand::Dependency { service, target } => {
+                    CatalogQuestion::Dependency { service, target }
+                }
+            };
+            match answer_catalog(&source, question)
+                .and_then(|answer| serde_json::to_string_pretty(&answer).map_err(|e| e.to_string()))
+            {
+                Ok(answer) => println!("{answer}"),
+                Err(error) => {
+                    eprintln!("Catalog error: {error}");
+                    std::process::exit(1);
+                }
+            }
+        }
+        Commands::Compile { input, schema, out } => {
             if let Err(e) = compile(&input, &schema, &out) {
                 eprintln!("Compile error: {}", e);
                 std::process::exit(1);
             }
         }
-        Commands::Query { workspace, query: query_text, format, count } => {
+        Commands::Query {
+            workspace,
+            query: query_text,
+            format,
+            count,
+        } => {
             if count {
                 match run_with_count(&workspace, &query_text) {
                     Ok(c) => println!("{}", c),

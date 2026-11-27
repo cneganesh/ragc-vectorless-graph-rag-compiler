@@ -1,5 +1,6 @@
 pub mod binary;
 pub mod binary_loader;
+pub mod catalog;
 pub mod compiler;
 pub mod ingest;
 pub mod onnx_ml;

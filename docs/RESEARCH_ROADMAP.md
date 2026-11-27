@@ -1,0 +1,31 @@
+# RAGC Research Roadmap
+
+RAGC investigates how often enterprise questions can be answered from checkable records without paying for generation. Start with read-only service ownership and dependencies. Advance when measured evidence supports the next phase.
+
+| Phase | Status | Deliverable and decision |
+| --- | --- | --- |
+| 0. Establish a baseline | Verified on Linux | Commit 6cda138 reported 65 tests passing. Office tests did not exercise parsing. |
+| 1. Answer service catalog questions | Implemented. Linux verification pending. | A synthetic demo returns owners, inbound dependencies, conflicting claims, and an explicit unverified result. Every returned claim cites its CSV file and record line. |
+| 2. Test changes and access | Planned | Add versioned snapshots, removal and freshness cases, and caller-specific filtering before claims are assembled. Test that access and freshness restrictions hold for claims and citations. |
+| 3. Measure retrieval and routing | Planned | Build independently labeled held-out cases from realistic synthetic sources. Compare SQLite, BM25, embedding retrieval, and graph traversal. Test a simple evidence rule that chooses local answers, clarification, or a model fallback. |
+| 4. Pilot one enterprise workflow | Conditional | Use approved sources, review disagreements with domain owners, and run in shadow mode first. Consider integration onboarding after ownership and dependency answers meet the agreed quality, latency, and cost targets. |
+
+## Run the first demonstration
+
+Open GitHub Actions, select **RAGC tests**, and open the service catalog demonstration step. It prints the answers and validates them against the synthetic fixtures. A run on the latest commit is required to verify phase 1.
+
+Locally, the equivalent check is `cargo test --test catalog_test -- --nocapture`. For a direct query, run:
+
+```text
+cargo run -- catalog --source tests/fixtures/catalog/services.csv --source tests/fixtures/catalog/runbook.csv owner Billing
+```
+
+The prototype uses explicit CSV facts and exact service names. Treat each input file as a snapshot. The catalog returns JSON with a status and cited claims. An unverified relationship means that the loaded records did not establish it. A verified list reflects the records supplied to that run.
+
+## Research measurements
+
+Record corpus and source versions, baseline and model versions, configuration, test split, and commands with each report. Compare exact answer correctness, citation support, coverage, wrong-answer rate among answered requests, cold and warm p50/p95 latency, and cost per correct answer. Charge ingestion, refresh, and fallback usage to the evaluated workload. Use the same generator and rubric on arms that require generation. Establish thresholds with pilot owners before grading results. If a simple baseline meets the goal, use its implementation and keep investigating where source evidence changes the routing decision.
+
+## Resume work
+
+Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. A regression test covers a withdrawn dependency when the CSV is reread. Phase 2 begins by adding explicit version and freshness data, then enforcing caller access before building answers. Keep synthetic data in the repository.

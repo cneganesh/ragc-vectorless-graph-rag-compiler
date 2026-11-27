@@ -1,0 +1,6 @@
+service,relation,value
+Payments,owner,Commerce
+Billing,owner,Finance
+Billing,depends_on,Payments
+Reporting,owner,Analytics
+Reporting,depends_on,Payments
