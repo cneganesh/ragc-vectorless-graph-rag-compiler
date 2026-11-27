@@ -24,11 +24,13 @@ The prototype uses explicit facts and exact service references. Treat each input
 
 ## Phase 1 catalog accuracy
 
+Linux CI on e6949a6 passed the full test suite. The accuracy step matched 32 of 32 questions for each controlled format and seven of seven manually labeled questions on public YAML. [Verified run](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46063530300).
+
 The benchmark exercises CSV fact rows and Backstage YAML and JSON descriptors. Use canonical Backstage references such as `component:default/artist-lookup` for descriptor queries. YAML citations give a one-based document number. JSON citations give a one-based object position. CSV citations give a line number.
 
 - Controlled scale suite. Eight files per format, 4,096 services and 8,192 facts per format. It checks 32 exact answers per format and the file and position for every returned citation.
 - Public-source suite. Nineteen pinned descriptors from Backstage and its demo deployment, with seven manually checked questions covering ownership, dependency direction, unsupported claims, and citations in multi-document YAML.
-- Reproduction. Run `cargo test --test catalog_accuracy_test -- --nocapture` and `python scripts/catalog_corpus.py --binary target/debug/ragc` after a build on Linux. Run the downloader with `--archives` to retain the full pinned upstream repositories under ignored `target/research-corpora`. CI downloads only the descriptors used by the evaluation.
+- Reproduction. Run `cargo test --test catalog_accuracy_test -- --nocapture` and `python scripts/catalog_corpus.py --binary target/debug/ragc` after a build on Linux. Run the downloader with `--archives` to retain the full pinned upstream repositories under ignored `target/research-corpora`. CI downloads only the descriptors used by the evaluation. The retained full archives contain 12,658 and 122 files respectively (204,222,821 and 2,784,813 compressed bytes).
 
 These measurements cover explicitly declared catalog facts. The research still needs independently labeled examples for ambiguous names, unstructured runbooks, source freshness, and caller access.
 
