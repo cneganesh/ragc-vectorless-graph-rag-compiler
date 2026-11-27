@@ -1,0 +1,226 @@
+[
+  {
+    "id": "checkout-summary",
+    "question": "What is checkout for?",
+    "status": "verified",
+    "evidence": [
+      "checkout"
+    ],
+    "lines": [
+      "_index.md#L15"
+    ],
+    "description_contains": [
+      "payment",
+      "shipping"
+    ]
+  },
+  {
+    "id": "cart-summary",
+    "question": "What does the Cart service do?",
+    "status": "verified",
+    "evidence": [
+      "cart"
+    ],
+    "lines": [
+      "_index.md#L13"
+    ],
+    "description_contains": [
+      "valkey"
+    ]
+  },
+  {
+    "id": "kafka-description",
+    "question": "Describe Kafka.",
+    "status": "verified",
+    "evidence": [
+      "kafka"
+    ],
+    "lines": [
+      "_index.md#L23"
+    ],
+    "description_contains": [
+      "accounting",
+      "fraud"
+    ]
+  },
+  {
+    "id": "shipping-description",
+    "question": "What does Shipping do?",
+    "status": "verified",
+    "evidence": [
+      "shipping"
+    ],
+    "lines": [
+      "_index.md#L30"
+    ],
+    "description_contains": [
+      "shipping cost"
+    ]
+  },
+  {
+    "id": "explicit-checkout-cart",
+    "question": "Does Checkout call Cart?",
+    "status": "verified",
+    "evidence": [
+      "checkout->cart"
+    ],
+    "lines": [
+      "architecture.md#L54"
+    ]
+  },
+  {
+    "id": "direct-checkout-currency",
+    "question": "Does the checkout service talk to currency?",
+    "status": "verified",
+    "evidence": [
+      "checkout->currency"
+    ],
+    "lines": [
+      "architecture.md#L53"
+    ]
+  },
+  {
+    "id": "explicit-quote",
+    "question": "Does Shipping connect to Quote?",
+    "status": "verified",
+    "evidence": [
+      "shipping->quote"
+    ],
+    "lines": [
+      "architecture.md#L63"
+    ]
+  },
+  {
+    "id": "upstream-quote",
+    "question": "Which services call Quote?",
+    "status": "verified",
+    "evidence": [
+      "shipping->quote"
+    ],
+    "lines": [
+      "architecture.md#L63"
+    ]
+  },
+  {
+    "id": "downstream-checkout",
+    "question": "Which services does Checkout call?",
+    "status": "verified",
+    "evidence": [
+      "checkout->cart",
+      "checkout->currency",
+      "checkout->email",
+      "checkout->flagd",
+      "checkout->payment",
+      "checkout->product-catalog",
+      "checkout->queue",
+      "checkout->shipping"
+    ],
+    "lines": [
+      "architecture.md#L54",
+      "architecture.md#L53",
+      "architecture.md#L59",
+      "architecture.md#L46",
+      "architecture.md#L58",
+      "architecture.md#L61",
+      "architecture.md#L60",
+      "architecture.md#L62"
+    ]
+  },
+  {
+    "id": "path-to-quote",
+    "question": "How does Checkout reach Quote?",
+    "status": "verified",
+    "evidence": [
+      "checkout->shipping",
+      "shipping->quote"
+    ],
+    "lines": [
+      "architecture.md#L62",
+      "architecture.md#L63"
+    ]
+  },
+  {
+    "id": "path-fraud",
+    "question": "Can Checkout reach Fraud Detection through other services?",
+    "status": "verified",
+    "evidence": [
+      "checkout->queue",
+      "queue->fraud-detection"
+    ],
+    "lines": [
+      "architecture.md#L60",
+      "architecture.md#L85"
+    ]
+  },
+  {
+    "id": "path-frontend",
+    "question": "What is the documented path from Frontend to Checkout?",
+    "status": "verified",
+    "evidence": [
+      "frontend->checkout"
+    ],
+    "lines": [
+      "architecture.md#L70"
+    ]
+  },
+  {
+    "id": "dashed-direct",
+    "question": "Does Agent call MCP?",
+    "status": "qualified",
+    "evidence": [
+      "agent->mcp"
+    ],
+    "lines": [
+      "architecture.md#L43"
+    ]
+  },
+  {
+    "id": "no-dashed-path",
+    "question": "Can Agent reach MCP?",
+    "status": "unverified",
+    "evidence": [],
+    "lines": []
+  },
+  {
+    "id": "wrong-direction",
+    "question": "Does Cart call Checkout?",
+    "status": "unverified",
+    "evidence": [],
+    "lines": []
+  },
+  {
+    "id": "missing-direct",
+    "question": "Does Checkout call Quote?",
+    "status": "unverified",
+    "evidence": [],
+    "lines": []
+  },
+  {
+    "id": "flagd-description",
+    "question": "What does flagd do?",
+    "status": "unverified",
+    "evidence": [],
+    "lines": []
+  },
+  {
+    "id": "unknown-entity",
+    "question": "Who calls Search API?",
+    "status": "clarify",
+    "evidence": [],
+    "lines": []
+  },
+  {
+    "id": "unsupported-ownership",
+    "question": "Who owns the shipping rotation?",
+    "status": "clarify",
+    "evidence": [],
+    "lines": []
+  },
+  {
+    "id": "unsupported-action",
+    "question": "Restart Checkout.",
+    "status": "clarify",
+    "evidence": [],
+    "lines": []
+  }
+]

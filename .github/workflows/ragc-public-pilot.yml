@@ -1,0 +1,47 @@
+name: RAGC public documentation pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      question:
+        description: Question about the OpenTelemetry Demo
+        required: true
+        default: How does Checkout reach Quote?
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ragc-public-pilot.yml
+      - scripts/demo_pilot.py
+      - tests/fixtures/public-pilot/**
+
+permissions:
+  contents: read
+
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify the pilot against labeled questions
+        shell: bash
+        run: |
+          echo '### Public documentation benchmark' >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          python3 -B scripts/demo_pilot.py --benchmark tests/fixtures/public-pilot/questions.json \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Answer the supplied question
+        shell: bash
+        env:
+          PILOT_QUESTION: ${{ inputs.question || 'How does Checkout reach Quote?' }}
+        run: |
+          echo '### Pilot answer' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          python3 -B scripts/demo_pilot.py --question "$PILOT_QUESTION" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
