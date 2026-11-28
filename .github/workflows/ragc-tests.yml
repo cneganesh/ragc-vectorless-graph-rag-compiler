@@ -108,6 +108,23 @@ jobs:
             printf '::notice title=Portable snapshot::%s\n' "$line"
           done < <(head -n 2 target/snapshot-demo.txt)
 
+      - name: Compare public snapshot and SQL templates
+        shell: bash
+        run: |
+          echo '### Public architecture snapshot' >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          if ! python -B scripts/public_snapshot_benchmark.py --binary target/debug/ragc 2>&1 \
+            | tee -a "$GITHUB_STEP_SUMMARY" target/public-snapshot.txt; then
+            tail -n 10 target/public-snapshot.txt | while IFS= read -r line; do
+              printf '::error title=Public snapshot failure::%s\n' "$line"
+            done
+            exit 1
+          fi
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do
+            printf '::notice title=Public snapshot benchmark::%s\n' "$line"
+          done < target/public-snapshot.txt
+
       - name: Compare runbook evidence retrieval
         run: |
           python -m pip install numpy==2.2.6 onnxruntime==1.22.1 tokenizers==0.21.4

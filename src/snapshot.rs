@@ -208,13 +208,20 @@ fn read_facts(
         return Ok(());
     }
 
+    let markdown = extension.eq_ignore_ascii_case("md");
     let mut scan = |text: &str, page: Option<u32>| -> Result<(), String> {
+        let mut scope = MarkdownScope::Prose;
         for (offset, line) in text.lines().enumerate() {
             let line = line.trim();
             if line.is_empty() {
                 continue;
             }
-            let Some(fact) = parse_statement(line) else {
+            let fact = if markdown {
+                markdown_fact(line, &mut scope)
+            } else {
+                parse_statement(line)
+            };
+            let Some(fact) = fact else {
                 report.unrecognized_lines += 1;
                 continue;
             };
@@ -256,6 +263,73 @@ fn read_facts(
     Ok(())
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum MarkdownScope {
+    Prose,
+    OtherFence,
+    Mermaid,
+    ServiceDiagram,
+}
+
+fn markdown_fact(line: &str, scope: &mut MarkdownScope) -> Option<Fact> {
+    if line.starts_with("```") {
+        *scope = match (*scope, line) {
+            (MarkdownScope::Prose, "```mermaid") => MarkdownScope::Mermaid,
+            (MarkdownScope::Prose, _) => MarkdownScope::OtherFence,
+            (_, "```") => MarkdownScope::Prose,
+            (current, _) => current,
+        };
+        return None;
+    }
+    match *scope {
+        MarkdownScope::Prose => parse_statement(line),
+        MarkdownScope::Mermaid if line == "subgraph Service Diagram" => {
+            *scope = MarkdownScope::ServiceDiagram;
+            None
+        }
+        MarkdownScope::ServiceDiagram if line == "end" => {
+            *scope = MarkdownScope::Mermaid;
+            None
+        }
+        MarkdownScope::ServiceDiagram => parse_diagram_edge(line),
+        _ => None,
+    }
+}
+
+fn parse_diagram_edge(line: &str) -> Option<Fact> {
+    let mut tokens = line.split_ascii_whitespace();
+    let (service, edge, value) = (tokens.next()?, tokens.next()?, tokens.next()?);
+    if tokens.next().is_some() || !is_identifier(service) || !is_identifier(value) {
+        return None;
+    }
+    let (arrow, label) = edge
+        .split_once('|')
+        .map_or((edge, None), |(arrow, label)| (arrow, Some(label)));
+    if label.is_some_and(|label| {
+        label
+            .strip_suffix('|')
+            .is_none_or(|text| text.is_empty() || text.contains('|'))
+    }) {
+        return None;
+    }
+    let stem = arrow.strip_suffix('>')?;
+    if stem.len() < 2 || !stem.bytes().all(|byte| byte == b'-') {
+        return None;
+    }
+    Some(Fact {
+        service: service.to_ascii_lowercase(),
+        relation: Relation::DependsOn,
+        value: value.to_ascii_lowercase(),
+    })
+}
+
+fn is_identifier(value: &str) -> bool {
+    !value.is_empty()
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"_-".contains(&byte))
+}
+
 fn parse_statement(line: &str) -> Option<Fact> {
     let statement = line.strip_suffix('.')?;
     let (service, value, relation) =
@@ -266,13 +340,7 @@ fn parse_statement(line: &str) -> Option<Fact> {
             (service, value, Relation::Owner)
         };
     // The starter profile accepts compact identifiers rather than interpreting arbitrary prose.
-    let identifier = |value: &str| {
-        !value.is_empty()
-            && value
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || b"_-".contains(&byte))
-    };
-    (identifier(service) && identifier(value)).then(|| Fact {
+    (is_identifier(service) && is_identifier(value)).then(|| Fact {
         service: service.into(),
         relation,
         value: value.into(),
