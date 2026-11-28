@@ -67,6 +67,14 @@ jobs:
             tail -n 60 target/evidence-gate/server.log
             exit 1
           fi
+          echo "### Go release-note head-to-head" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          python -B scripts/go_release_comparison.py --model --report target/evidence-gate/go-comparison.json \
+            | tee -a "$GITHUB_STEP_SUMMARY" target/evidence-gate/go-summary.txt
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          scores=$(grep -E '^(Prelabeled Go comparison|Post-freeze natural wording|Exact:|Scoped RAG:|Scoped RAG evidence@3:)' target/evidence-gate/go-summary.txt)
+          printf '::notice title=Go release comparison::%s\n' "${scores//$'\n'/%0A}"
+
           echo "### Compact answers and evidence checks" >> "$GITHUB_STEP_SUMMARY"
           echo '```text' >> "$GITHUB_STEP_SUMMARY"
           python -B scripts/runbook_gate.py --report target/evidence-gate/report.json \
@@ -75,15 +83,6 @@ jobs:
           while IFS= read -r line; do
             printf '::notice title=Evidence gate benchmark::%s\n' "$line"
           done < target/evidence-gate/summary.txt
-
-          echo "### Go release-note head-to-head" >> "$GITHUB_STEP_SUMMARY"
-          echo '```text' >> "$GITHUB_STEP_SUMMARY"
-          python -B scripts/go_release_comparison.py --model --report target/evidence-gate/go-comparison.json \
-            | tee -a "$GITHUB_STEP_SUMMARY" target/evidence-gate/go-summary.txt
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          while IFS= read -r line; do
-            printf '::notice title=Go release comparison::%s\n' "$line"
-          done < <(grep -Ev '^Exact (clarify|unverified):' target/evidence-gate/go-summary.txt)
 
       - name: Save per-question results
         if: always()
