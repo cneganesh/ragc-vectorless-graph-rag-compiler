@@ -9,7 +9,7 @@ import re
 from time import perf_counter
 
 from runbook_benchmark import Index, MiniLM, alias_matcher
-from runbook_generation import generate
+from runbook_generation import MAX_CALLS, generate
 
 ROOT = Path(__file__).resolve().parents[1] / "tests/fixtures/go-release"
 GO_RELEASE = re.compile(r"\bgo\s+v?(\d+\.\d+)(?!\w|\.\d)")
@@ -149,7 +149,7 @@ def run(rows, cases, encoder=None):
     return results
 
 
-def summarize(results):
+def summarize(results, primary):
     for name in dict.fromkeys(item["arm"] for item in results):
         subset = [item for item in results if item["arm"] == name]
         counts = Counter(item["outcome"] for item in subset)
@@ -163,7 +163,10 @@ def summarize(results):
             f"p95 {times[math.ceil(.95 * len(times)) - 1]:.3f} ms, "
             f"{calls} model calls, {sum(item.get('tokens', 0) for item in subset)} tokens"
         )
-        if name == "Exact":
+        if name == "Scoped RAG":
+            in_context = sum(item["expected_evidence"] in item["retrieved"] for item in subset)
+            print(f"Scoped RAG evidence@3: {in_context}/{positives}")
+        if name == "Exact" and primary:
             for status in ("clarify", "unverified"):
                 cases = [item for item in subset if item["expected_status"] == status]
                 correct = sum(item["status"] == status for item in cases)
@@ -178,10 +181,19 @@ def main():
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     rows = json.loads((ROOT / "passages.json").read_bytes())
-    cases = json.loads((ROOT / "questions.json").read_bytes())
+    suites = {
+        "Prelabeled Go comparison": json.loads((ROOT / "questions.json").read_bytes()),
+        "Post-freeze natural wording": json.loads((ROOT / "wording.json").read_bytes()),
+    }
+    if sum(map(len, suites.values())) > MAX_CALLS:
+        raise ValueError("Comparison exceeds model call budget")
     encoder = MiniLM(Path("target/research-models/minilm")) if args.model else None
-    results = run(rows, cases, encoder)
-    summarize(results)
+    results = []
+    for suite, cases in suites.items():
+        print(suite)
+        scored = run(rows, cases, encoder)
+        summarize(scored, primary=suite == "Prelabeled Go comparison")
+        results.extend({"suite": suite, **item} for item in scored)
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")

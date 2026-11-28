@@ -1,0 +1,104 @@
+[
+  {
+    "id": "wording-1",
+    "question": "We're upgrading to Go 1.22. Will each iteration of our for loop still share its variable with later iterations?",
+    "status": "verified",
+    "evidence": "loop-vars"
+  },
+  {
+    "id": "wording-2",
+    "question": "Suppose I just want to repeat a loop five times. Did Go 1.22 add a way to range over integers?",
+    "status": "verified",
+    "evidence": "integer-range"
+  },
+  {
+    "id": "wording-3",
+    "question": "For a Go 1.22 build, how do I turn on the range over functions experiment?",
+    "status": "verified",
+    "evidence": "range-preview"
+  },
+  {
+    "id": "wording-4",
+    "question": "Does a multi-module workspace support its own vendor directory as of Go 1.22?",
+    "status": "verified",
+    "evidence": "workspace-vendor"
+  },
+  {
+    "id": "wording-5",
+    "question": "We used GOEXPERIMENT=rangefunc in our old build. In Go 1.23, are iterator functions part of for-range now?",
+    "status": "verified",
+    "evidence": "range-stable"
+  },
+  {
+    "id": "wording-6",
+    "question": "Go 1.23 added a way to intern comparable values. Which package does that?",
+    "status": "verified",
+    "evidence": "unique"
+  },
+  {
+    "id": "wording-7",
+    "question": "When someone says they wrote a user-defined iterator for Go 1.23, which standard library package gives them the basic definitions?",
+    "status": "verified",
+    "evidence": "iter"
+  },
+  {
+    "id": "wording-8",
+    "question": "Is there a new package in Go 1.23 for modifying struct layout?",
+    "status": "verified",
+    "evidence": "structs"
+  },
+  {
+    "id": "wording-9",
+    "question": "In Go 1.24, what can I use to keep filesystem operations inside a directory?",
+    "status": "verified",
+    "evidence": "os-root"
+  },
+  {
+    "id": "wording-10",
+    "question": "I'm removing my manual b.N loop. What's the Go 1.24 benchmark method that can drive iterations?",
+    "status": "verified",
+    "evidence": "bench-loop"
+  },
+  {
+    "id": "wording-11",
+    "question": "If I need a reference that won't keep my object reachable, what does Go 1.24 provide?",
+    "status": "verified",
+    "evidence": "weak"
+  },
+  {
+    "id": "wording-12",
+    "question": "Could a Go 1.24 concurrency test run goroutines in a bubble, and does that need an experiment flag?",
+    "status": "verified",
+    "evidence": "synctest"
+  },
+  {
+    "id": "wording-13",
+    "question": "Did Go 1.22 introduce weak references through the weak package?",
+    "status": "unverified"
+  },
+  {
+    "id": "wording-14",
+    "question": "Can I use the new directory-root filesystem interface from Go 1.23 according to these release notes?",
+    "status": "unverified"
+  },
+  {
+    "id": "wording-15",
+    "question": "Can I turn off the range function flag now?",
+    "status": "clarify"
+  },
+  {
+    "id": "wording-16",
+    "question": "Go 1.24: can you predict how much less memory my cache will use with the weak package?",
+    "status": "clarify"
+  },
+  {
+    "id": "wording-17",
+    "question": "Explain both the unique package and iter package from Go 1.23 in one answer.",
+    "status": "clarify"
+  },
+  {
+    "id": "wording-18",
+    "question": "Can you write a detailed benchmarking program targeting Go 1.24 with testing.B.Loop?",
+    "status": "clarify"
+  }
+]
