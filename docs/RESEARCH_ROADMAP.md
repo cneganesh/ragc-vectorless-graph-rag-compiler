@@ -8,7 +8,7 @@ RAGC investigates how often enterprise questions can be answered from checkable 
 | 1. Answer service catalog questions | Verified on Linux | A synthetic demo returns owners, inbound dependencies, conflicting claims, and an explicit unverified result. Every returned claim cites its CSV file and record line. [Passing CI run for 852aba4](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46062213700). |
 | 2. Test changes and access | Verified on Linux | Versioned snapshots, withdrawals, freshness, and caller groups control which claims and citations can be returned. [Passing CI run for ab1f7d9](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46064303069). |
 | 3. Measure retrieval and routing | Structured, retrieval, and generation benchmarks verified. Generation reliability below pilot readiness. | Build independently labeled held-out cases from realistic synthetic sources. Compare SQLite, BM25, embedding retrieval, and graph traversal. Test a simple evidence rule that chooses local answers, clarification, or a model fallback. |
-| 4. Pilot one enterprise workflow | Public documentation candidate verified on Linux. Enterprise pilot conditional. | Use approved sources, review disagreements with domain owners, and run in shadow mode first. Consider integration onboarding after ownership and dependency answers meet the agreed quality, latency, and cost targets. |
+| 4. Pilot one enterprise workflow | Expanded public documentation evaluation passed on Linux. Enterprise pilot conditional. | Use approved sources, review disagreements with domain owners, and run in shadow mode first. Consider integration onboarding after ownership and dependency answers meet the agreed quality, latency, and cost targets. |
 
 ## Run the first demonstration
 
@@ -172,10 +172,28 @@ python -B scripts/demo_pilot.py --benchmark tests/fixtures/public-pilot/question
 
 The local and Linux benchmarks matched all 20 manually labeled questions and citation locations, including qualified edges, unknown services, missing evidence, and unsupported requests. [Passing run for fa9b6ca](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46072025375). The CLI uses fixed question patterns and parses declared edges and service-table rows from public documentation. This is an end-to-end pilot on a public demo, with no live connectivity check, company data, authenticated access path, or generation calls. Warm timings exclude source download and graph setup.
 
+## Phase 4 expanded public documentation evaluation
+
+A separate set of 50 questions covers onboarding, dependency review, and troubleshooting on the same pinned OpenTelemetry Demo documents. The source-derived labels and acceptance thresholds were committed in `c2d3b11` before grading or changing the question parser. The Linux pilot workflow compared the parser at `2481e99` with the expanded parser at `d49bd8e` and retained the original 20/20 regression result. [Passing Linux pilot run](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46176280947).
+
+| Metric | Original parser | Expanded parser |
+| --- | ---: | ---: |
+| Exact answers | 10/29 | 29/29 |
+| Exact citation sets | 10/29 | 29/29 |
+| Correct clarification | 10/10 | 10/10 |
+| Correct abstention | 4/11 | 11/11 |
+| Incorrect emitted answers | 0/10 | 0/29 |
+| Expected nonanswers with evidence | 0 | 0 |
+| Model calls | 0 | 0 |
+
+The baseline routed its 26 misses to clarification. The expanded parser recognizes more request forms while retaining the same pinned records, exact service-name resolution, dashed-edge qualification, and three-edge path bound. It met every predefined threshold. See [the evaluation protocol](../tests/fixtures/public-pilot/EXPERIMENT.md) and run `python -B scripts/demo_pilot_evaluation.py` to reproduce the current-parser score.
+
+The expanded questions guided the parser changes. For the next experiment, freeze this parser and ask independent reviewers to submit fresh questions without seeing the supported patterns. Pre-label the evidence and expected clarification or abstention, then score the untouched set and review false answers and unnecessary clarifications before considering a shadow pilot with approved sources.
+
 ## Research measurements
 
 Record corpus and source versions, baseline and model versions, configuration, test split, and commands with each report. Compare exact answer correctness, citation support, coverage, wrong-answer rate among answered requests, cold and warm p50/p95 latency, and cost per correct answer. Charge ingestion, refresh, and fallback usage to the evaluated workload. Use the same generator and rubric on arms that require generation. Establish thresholds with pilot owners before grading results. If a simple baseline meets the goal, use its implementation and keep investigating where source evidence changes the routing decision.
 
 ## Resume work
 
-Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Use the public documentation pilot to gather realistic query wording and grade a larger question set. Validate enterprise data access and operating measurements before using real company sources. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
+Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Freeze the expanded public pilot parser and score a fresh set of independently submitted and labeled questions. Validate enterprise data access and operating measurements before using real company sources. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
