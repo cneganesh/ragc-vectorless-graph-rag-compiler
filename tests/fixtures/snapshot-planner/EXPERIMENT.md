@@ -1,0 +1,7 @@
+# Free-text dependency-owner planning
+
+Freeze the 30 new question labels before implementing the planner. Fourteen questions should execute the existing dependency-owner operation and 16 should be withheld. Use the previously frozen answer labels for exact status, claim and source citations after execution. These are independently authored wordings in the same public demo domain. Company ownership, tool scope and dates are synthetic.
+
+Compare fixed rules, a schema-constrained Qwen2.5-1.5B planner, and replay of the same model outputs with deterministic checks for one grounded service and supported operation cues. Raw and checked model arms use the same outputs. A plan may contain only an action and a service name. The test harness supplies authorized groups and timestamps out of band. A model plan cannot supply access, time or raw SQL. Report exact plans, correct query plans, correct withholds, unintended query decisions, invalid plans, and end-to-end exact status, owners and citations. Count a rejected plan as withholding for safety only when the label calls for withholding, and record every rejection separately.
+
+The oracle executes the labeled typed plans and must match all 14 expected results. A candidate free-text route must answer at least 11 of 14, withhold on all 16 nonqueries, and make zero unintended query decisions. Treat a wrong service as unintended even on an otherwise supported question. This is a bounded development experiment. Do not expand the regex patterns after reading the model scores.

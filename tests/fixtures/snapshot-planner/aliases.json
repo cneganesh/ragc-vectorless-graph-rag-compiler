@@ -1,0 +1,48 @@
+{
+  "agent": [
+    "agent"
+  ],
+  "accounting": [
+    "accounting"
+  ],
+  "cart": [
+    "cart"
+  ],
+  "checkout": [
+    "checkout"
+  ],
+  "chatbot": [
+    "chatbot",
+    "chat bot"
+  ],
+  "frontend": [
+    "frontend",
+    "web"
+  ],
+  "frontend-proxy": [
+    "frontend proxy",
+    "envoy",
+    "web"
+  ],
+  "payment": [
+    "payment"
+  ],
+  "product-catalog": [
+    "product catalog"
+  ],
+  "quote": [
+    "quote"
+  ],
+  "queue": [
+    "queue",
+    "kafka"
+  ],
+  "recommendation": [
+    "recommendation",
+    "recommendations"
+  ],
+  "shipping": [
+    "shipping",
+    "shipping service"
+  ]
+}
