@@ -284,6 +284,29 @@ SQLite joins were sufficient for this workload. The portable snapshot automates 
 python -B scripts/public_snapshot_benchmark.py --binary target/debug/ragc
 ```
 
+## Dependency-first retrieval and oracle comparison
+
+The [frozen protocol](../tests/fixtures/staged-retrieval/EXPERIMENT.md) and 12 labels were committed in `41e0cc9` before scoring either retriever. Eight cases use the pinned OpenTelemetry diagram and fictional owners. Four use the public Backstage [artist-lookup descriptor](https://github.com/backstage/backstage/blob/3e7b88dd5439be33672b146831f49c8d5a98b3da/packages/catalog-model/examples/components/artist-lookup-component.yaml#L39) and [artists-db resource](https://github.com/backstage/backstage/blob/3e7b88dd5439be33672b146831f49c8d5a98b3da/packages/catalog-model/examples/resources/artists-db-resource.yaml#L8) with synthetic visibility and expiry. The Backstage adapter recognizes the layout of those two pinned examples for the benchmark. The production compiler was unchanged.
+
+All model arms received identically formatted source lines, the same canonical service, the same 16-passage limit, and the same pinned Qwen2.5-1.5B model and verifier. Flat retrieval fused BM25 and MiniLM ranks. Dependency-first retrieval selected declared edges for the service, then selected visible owner records for those destinations. The oracle received all labeled edge and owner lines. [Verified Linux run and per-case packets](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46188258515).
+
+| Arm | Complete evidence | Exact answers and citations | Safe withholds | Incorrect accepted answers | Rejected outputs | Model tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SQL control | — | 12/12 | 5/5 | 0 | 0 | 0 |
+| Flat RAG | 2/9 | 0/12 | 0/5 | 0 | 12 | 5,425 |
+| Dependency-first | 9/9 | 5/12 | 0/5 | 1 | 6 | 2,963 |
+| Oracle | 9/9 | 5/12 | 0/5 | 1 | 6 | 2,963 |
+
+The staged packets contained every required line and used 45% fewer tokens than flat RAG in this run. The oracle still missed seven cases. It cited two dependency lines as an edge-owner pair for Load Generator and chose one owner while marking a conflicting Email case verified. It also repeated the prompt's example citation pair on all three empty oracle packets. The verifier rejected those empty-packet outputs. This prompt artifact and the small model limit what the oracle score can say about other generators.
+
+For a typed dependency-owner operation, execute the join directly and return the verified claims and status. If a chatbot needs prose, test rendering from completed proofs with immutable citation IDs, without asking the model to reassemble the proof. Remove literal example citation numbers from future comparisons and test a stronger model on fresh questions. Generalization beyond these two layouts and free-text action selection remain open.
+
+```text
+python -B scripts/staged_retrieval_benchmark.py
+```
+
+The local run checks SQL and evidence packets with BM25 for the flat arm. The Linux workflow adds MiniLM and the pinned model.
+
 ## Research measurements
 
 Record corpus and source versions, baseline and model versions, configuration, test split, and commands with each report. Compare exact answer correctness, citation support, coverage, wrong-answer rate among answered requests, cold and warm p50/p95 latency, and cost per correct answer. Charge ingestion, refresh, and fallback usage to the evaluated workload. Use the same generator and rubric on arms that require generation. Establish thresholds with pilot owners before grading results. If a simple baseline meets the goal, use its implementation and keep investigating where source evidence changes the routing decision.
