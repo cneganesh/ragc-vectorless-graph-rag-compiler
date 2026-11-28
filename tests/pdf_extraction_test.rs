@@ -17,6 +17,7 @@ fn write_pdf(path: &Path) {
         "BaseFont" => "Helvetica",
         "Encoding" => "WinAnsiEncoding",
     });
+    let resources = doc.add_object(dictionary! { "Font" => dictionary! { "F1" => font_id } });
     let mut children = Vec::new();
     for page in 1..=PAGES {
         let statement = match page {
@@ -50,7 +51,7 @@ fn write_pdf(path: &Path) {
             "Count" => PAGES as i64,
             "Kids" => children,
             "MediaBox" => vec![0.into(), 0.into(), 612.into(), 792.into()],
-            "Resources" => dictionary! { "Font" => dictionary! { "F1" => font_id } },
+            "Resources" => resources,
         }
         .into(),
     );
@@ -88,7 +89,10 @@ fn grade(workspace: &Path, backend: &str) -> (usize, usize, usize) {
         );
         match neighbors.as_slice() {
             [] => {}
-            [node] if page <= 270 && organizations[&node.id] == format!("Department{page:03}") => {
+            [node]
+                if page <= 270
+                    && organizations.get(&node.id) == Some(&format!("Department{page:03}")) =>
+            {
                 if page <= 240 {
                     explicit += 1;
                 } else {

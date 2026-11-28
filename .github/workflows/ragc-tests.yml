@@ -26,7 +26,15 @@ jobs:
           cargo --version
 
       - name: Build and run tests
-        run: cargo test
+        shell: bash
+        run: |
+          mkdir -p target
+          if ! cargo test 2>&1 | tee target/rust-tests.txt; then
+            tail -n 18 target/rust-tests.txt | while IFS= read -r line; do
+              printf '::error title=Rust test failure::%s\n' "$line"
+            done
+            exit 1
+          fi
 
       - name: Check paraphrased evidence acceptance criteria
         run: |
@@ -117,4 +125,4 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           while IFS= read -r line; do
             printf '::notice title=PDF and burst benchmark::%s\n' "$line"
-          done < <(rg '^(300 pages|binary:|JSONL:|10000 requests)' target/pdf-summary.txt target/burst-summary.txt --no-filename)
+          done < <(grep -Eh '^(300 pages|binary:|JSONL:|10000 requests)' target/pdf-summary.txt target/burst-summary.txt)
