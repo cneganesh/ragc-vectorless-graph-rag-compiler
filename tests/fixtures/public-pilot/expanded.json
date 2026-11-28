@@ -1,0 +1,518 @@
+{
+  "acceptance": {
+    "minimum_correct_answers": 27,
+    "minimum_correct_citations": 29,
+    "minimum_correct_clarifications": 10,
+    "minimum_correct_abstentions": 11,
+    "maximum_incorrect_answered": 0,
+    "maximum_evidence_on_nonanswers": 0
+  },
+  "cases": [
+    {
+      "id": "expanded-1",
+      "question": "What's Accounting responsible for?",
+      "status": "verified",
+      "operation": "describe",
+      "evidence": [
+        "accounting"
+      ],
+      "lines": [
+        "services/_index.md#L10"
+      ],
+      "description_contains": "incoming orders"
+    },
+    {
+      "id": "expanded-2",
+      "question": "What is the role of the Ad service?",
+      "status": "verified",
+      "operation": "describe",
+      "evidence": [
+        "ad"
+      ],
+      "lines": [
+        "services/_index.md#L11"
+      ],
+      "description_contains": "text ads"
+    },
+    {
+      "id": "expanded-3",
+      "question": "Summarize the Chatbot service.",
+      "status": "verified",
+      "operation": "describe",
+      "evidence": [
+        "chatbot"
+      ],
+      "lines": [
+        "services/_index.md#L14"
+      ],
+      "description_contains": "Gradio"
+    },
+    {
+      "id": "expanded-4",
+      "question": "What is Currency for?",
+      "status": "verified",
+      "operation": "describe",
+      "evidence": [
+        "currency"
+      ],
+      "lines": [
+        "services/_index.md#L16"
+      ],
+      "description_contains": "European Central Bank"
+    },
+    {
+      "id": "expanded-5",
+      "question": "Give me an overview of the Email service.",
+      "status": "verified",
+      "operation": "describe",
+      "evidence": [
+        "email"
+      ],
+      "lines": [
+        "services/_index.md#L17"
+      ],
+      "description_contains": "order confirmation"
+    },
+    {
+      "id": "expanded-6",
+      "question": "What does Flagd UI do?",
+      "status": "verified",
+      "operation": "describe",
+      "evidence": [
+        "flagd-ui"
+      ],
+      "lines": [
+        "services/_index.md#L18"
+      ],
+      "description_contains": "feature flags"
+    },
+    {
+      "id": "expanded-7",
+      "question": "What's the Image Provider responsible for?",
+      "status": "verified",
+      "operation": "describe",
+      "evidence": [
+        "image-provider"
+      ],
+      "lines": [
+        "services/_index.md#L22"
+      ],
+      "description_contains": "product images"
+    },
+    {
+      "id": "expanded-8",
+      "question": "Summarize the Load Generator.",
+      "status": "verified",
+      "operation": "describe",
+      "evidence": [
+        "load-generator"
+      ],
+      "lines": [
+        "services/_index.md#L24"
+      ],
+      "description_contains": "shopping flows"
+    },
+    {
+      "id": "expanded-9",
+      "question": "What is the role of MCP?",
+      "status": "verified",
+      "operation": "describe",
+      "evidence": [
+        "mcp"
+      ],
+      "lines": [
+        "services/_index.md#L25"
+      ],
+      "description_contains": "shop tools"
+    },
+    {
+      "id": "expanded-10",
+      "question": "Describe Payment.",
+      "status": "verified",
+      "operation": "describe",
+      "evidence": [
+        "payment"
+      ],
+      "lines": [
+        "services/_index.md#L26"
+      ],
+      "description_contains": "transaction ID"
+    },
+    {
+      "id": "expanded-11",
+      "question": "Give me an overview of Product Catalog.",
+      "status": "verified",
+      "operation": "describe",
+      "evidence": [
+        "product-catalog"
+      ],
+      "lines": [
+        "services/_index.md#L27"
+      ],
+      "description_contains": "JSON file"
+    },
+    {
+      "id": "expanded-12",
+      "question": "What is Recommendation for?",
+      "status": "verified",
+      "operation": "describe",
+      "evidence": [
+        "recommendation"
+      ],
+      "lines": [
+        "services/_index.md#L29"
+      ],
+      "description_contains": "cart"
+    },
+    {
+      "id": "expanded-13",
+      "question": "Is there a direct link from Cart to Valkey?",
+      "status": "verified",
+      "operation": "edge",
+      "evidence": [
+        "cart->cache"
+      ],
+      "lines": [
+        "architecture.md#L55"
+      ]
+    },
+    {
+      "id": "expanded-14",
+      "question": "Does Recommendation call Product Catalog directly?",
+      "status": "verified",
+      "operation": "edge",
+      "evidence": [
+        "recommendation->product-catalog"
+      ],
+      "lines": [
+        "architecture.md#L87"
+      ]
+    },
+    {
+      "id": "expanded-15",
+      "question": "Does the React Native App connect to Envoy?",
+      "status": "verified",
+      "operation": "edge",
+      "evidence": [
+        "react-native-app->frontend-proxy"
+      ],
+      "lines": [
+        "architecture.md#L94"
+      ]
+    },
+    {
+      "id": "expanded-16",
+      "question": "Is there a direct link from Accounting to Postgres?",
+      "status": "verified",
+      "operation": "edge",
+      "evidence": [
+        "accounting->postgresql"
+      ],
+      "lines": [
+        "architecture.md#L95"
+      ]
+    },
+    {
+      "id": "expanded-17",
+      "question": "Does Frontend call Shipping?",
+      "status": "verified",
+      "operation": "edge",
+      "evidence": [
+        "frontend->shipping"
+      ],
+      "lines": [
+        "architecture.md#L71"
+      ]
+    },
+    {
+      "id": "expanded-18",
+      "question": "Does Chatbot talk to Agent directly?",
+      "status": "verified",
+      "operation": "edge",
+      "evidence": [
+        "chatbot->agent"
+      ],
+      "lines": [
+        "architecture.md#L41"
+      ]
+    },
+    {
+      "id": "expanded-19",
+      "question": "Is there a direct link from Agent to Frontend?",
+      "status": "qualified",
+      "operation": "edge",
+      "evidence": [
+        "agent->frontend"
+      ],
+      "lines": [
+        "architecture.md#L42"
+      ]
+    },
+    {
+      "id": "expanded-20",
+      "question": "List the callers of PostgreSQL.",
+      "status": "verified",
+      "operation": "upstream",
+      "evidence": [
+        "accounting->postgresql",
+        "product-catalog->postgresql"
+      ],
+      "lines": [
+        "architecture.md#L95",
+        "architecture.md#L90"
+      ]
+    },
+    {
+      "id": "expanded-21",
+      "question": "Who connects to the frontend proxy?",
+      "status": "verified",
+      "operation": "upstream",
+      "evidence": [
+        "internet->frontend-proxy",
+        "load-generator->frontend-proxy",
+        "react-native-app->frontend-proxy"
+      ],
+      "lines": [
+        "architecture.md#L92",
+        "architecture.md#L93",
+        "architecture.md#L94"
+      ]
+    },
+    {
+      "id": "expanded-22",
+      "question": "Which services depend on Product Catalog?",
+      "status": "verified",
+      "operation": "upstream",
+      "evidence": [
+        "checkout->product-catalog",
+        "frontend->product-catalog",
+        "recommendation->product-catalog"
+      ],
+      "lines": [
+        "architecture.md#L61",
+        "architecture.md#L72",
+        "architecture.md#L87"
+      ]
+    },
+    {
+      "id": "expanded-23",
+      "question": "List the callers of Chatbot.",
+      "status": "verified",
+      "operation": "upstream",
+      "evidence": [
+        "frontend-proxy->chatbot"
+      ],
+      "lines": [
+        "architecture.md#L79"
+      ]
+    },
+    {
+      "id": "expanded-24",
+      "question": "List the dependencies of Kafka.",
+      "status": "verified",
+      "operation": "downstream",
+      "evidence": [
+        "queue->accounting",
+        "queue->fraud-detection"
+      ],
+      "lines": [
+        "architecture.md#L96",
+        "architecture.md#L85"
+      ]
+    },
+    {
+      "id": "expanded-25",
+      "question": "What does Product Catalog call?",
+      "status": "verified",
+      "operation": "downstream",
+      "evidence": [
+        "product-catalog->flagd",
+        "product-catalog->postgresql"
+      ],
+      "lines": [
+        "architecture.md#L47",
+        "architecture.md#L90"
+      ]
+    },
+    {
+      "id": "expanded-26",
+      "question": "What are the direct dependencies of Envoy?",
+      "status": "verified",
+      "operation": "downstream",
+      "evidence": [
+        "frontend-proxy->chatbot",
+        "frontend-proxy->flagd",
+        "frontend-proxy->flagd-ui",
+        "frontend-proxy->frontend",
+        "frontend-proxy->image-provider"
+      ],
+      "lines": [
+        "architecture.md#L79",
+        "architecture.md#L75",
+        "architecture.md#L76",
+        "architecture.md#L78",
+        "architecture.md#L77"
+      ]
+    },
+    {
+      "id": "expanded-27",
+      "question": "Trace the path from Load Generator to Image Provider.",
+      "status": "verified",
+      "operation": "path",
+      "evidence": [
+        "load-generator->frontend-proxy",
+        "frontend-proxy->image-provider"
+      ],
+      "lines": [
+        "architecture.md#L93",
+        "architecture.md#L77"
+      ]
+    },
+    {
+      "id": "expanded-28",
+      "question": "How does Frontend reach Accounting?",
+      "status": "verified",
+      "operation": "path",
+      "evidence": [
+        "frontend->checkout",
+        "checkout->queue",
+        "queue->accounting"
+      ],
+      "lines": [
+        "architecture.md#L70",
+        "architecture.md#L60",
+        "architecture.md#L96"
+      ]
+    },
+    {
+      "id": "expanded-29",
+      "question": "Trace the path from Internet to Valkey.",
+      "status": "unverified",
+      "operation": "path"
+    },
+    {
+      "id": "expanded-30",
+      "question": "What is the documented path from Kafka to PostgreSQL?",
+      "status": "verified",
+      "operation": "path",
+      "evidence": [
+        "queue->accounting",
+        "accounting->postgresql"
+      ],
+      "lines": [
+        "architecture.md#L96",
+        "architecture.md#L95"
+      ]
+    },
+    {
+      "id": "expanded-31",
+      "question": "Does Shipping call Payment?",
+      "status": "unverified",
+      "operation": "edge"
+    },
+    {
+      "id": "expanded-32",
+      "question": "Is there a direct link from Kafka to Postgres?",
+      "status": "unverified",
+      "operation": "edge"
+    },
+    {
+      "id": "expanded-33",
+      "question": "Does Valkey call Cart directly?",
+      "status": "unverified",
+      "operation": "edge"
+    },
+    {
+      "id": "expanded-34",
+      "question": "Can Quote reach Shipping?",
+      "status": "unverified",
+      "operation": "path"
+    },
+    {
+      "id": "expanded-35",
+      "question": "Trace the path from Chatbot to Frontend.",
+      "status": "unverified",
+      "operation": "path"
+    },
+    {
+      "id": "expanded-36",
+      "question": "Who calls the Load Generator?",
+      "status": "unverified",
+      "operation": "upstream"
+    },
+    {
+      "id": "expanded-37",
+      "question": "List the dependencies of Image Provider.",
+      "status": "unverified",
+      "operation": "downstream"
+    },
+    {
+      "id": "expanded-38",
+      "question": "What is the role of PostgreSQL?",
+      "status": "unverified",
+      "operation": "describe"
+    },
+    {
+      "id": "expanded-39",
+      "question": "Does MCP call Agent?",
+      "status": "unverified",
+      "operation": "edge"
+    },
+    {
+      "id": "expanded-40",
+      "question": "Trace the path from React Native App to Payment.",
+      "status": "unverified",
+      "operation": "path"
+    },
+    {
+      "id": "expanded-41",
+      "question": "Which frontend do I check for the error?",
+      "status": "clarify"
+    },
+    {
+      "id": "expanded-42",
+      "question": "Who calls Inventory?",
+      "status": "clarify"
+    },
+    {
+      "id": "expanded-43",
+      "question": "List the callers of the API.",
+      "status": "clarify"
+    },
+    {
+      "id": "expanded-44",
+      "question": "Does the proxy or the frontend call Checkout?",
+      "status": "clarify"
+    },
+    {
+      "id": "expanded-45",
+      "question": "How do I restart the Payment service?",
+      "status": "clarify"
+    },
+    {
+      "id": "expanded-46",
+      "question": "What port does Product Catalog listen on?",
+      "status": "clarify"
+    },
+    {
+      "id": "expanded-47",
+      "question": "What is Checkout's error rate right now?",
+      "status": "clarify"
+    },
+    {
+      "id": "expanded-48",
+      "question": "Who is on call for Fraud Detection?",
+      "status": "clarify"
+    },
+    {
+      "id": "expanded-49",
+      "question": "Does Checkout really call Email in production?",
+      "status": "clarify"
+    },
+    {
+      "id": "expanded-50",
+      "question": "Is there a direct link from Admin API to Kafka?",
+      "status": "clarify"
+    }
+  ]
+}
