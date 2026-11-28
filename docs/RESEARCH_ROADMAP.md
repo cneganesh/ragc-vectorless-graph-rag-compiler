@@ -253,6 +253,19 @@ Keep exact lookup for explicit, bounded questions where false answers carry a co
 
 Run `python -B scripts/test_go_release_comparison.py` and `python -B scripts/go_release_comparison.py` locally. The evidence-gate workflow runs the model-backed comparison and stores the raw selections.
 
+## Portable evidence snapshot experiment
+
+The starter compiler builds one SQLite-backed `.ragc` file from the source versions in a trusted manifest. The Rust reader joins visible dependency and ownership facts and returns page or line citations, excerpts, source versions, and content hashes. The Python adapter uses the same reader through the CLI.
+
+Linux verification of `9622463` used a generated two-page searchable PDF, text files, and CSV records. The Python integration check matched all eight labeled queries, including changed owners, conflicting sources, unavailable evidence, and a restricted replacement version. It verified citations from all three formats, rejected a malformed PDF without publishing an artifact, preserved an existing artifact, and queried the compiled facts after a source was changed. [Passing Linux run](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46186061443).
+
+```text
+cargo build
+python -B scripts/snapshot_demo.py --binary target/debug/ragc
+```
+
+This experiment covers one typed two-hop operation on a synthetic corpus with explicit statements. The next milestone is a labeled, public mixed-document set that separates extracted facts, plan correctness, citation accuracy, and withheld answers. Compare the same source evidence with passage RAG and SQL templates before adding a model planner or changing the storage engine.
+
 ## Research measurements
 
 Record corpus and source versions, baseline and model versions, configuration, test split, and commands with each report. Compare exact answer correctness, citation support, coverage, wrong-answer rate among answered requests, cold and warm p50/p95 latency, and cost per correct answer. Charge ingestion, refresh, and fallback usage to the evaluated workload. Use the same generator and rubric on arms that require generation. Establish thresholds with pilot owners before grading results. If a simple baseline meets the goal, use its implementation and keep investigating where source evidence changes the routing decision.
