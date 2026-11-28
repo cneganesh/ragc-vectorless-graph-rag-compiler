@@ -45,7 +45,7 @@
     "release": "1.23",
     "subject": "unique package",
     "text": "The unique package canonicalizes comparable values to handles.",
-    "citation": "https://go.dev/doc/go1.23#unique"
+    "citation": "https://go.dev/doc/go1.23#new-unique-package"
   },
   {
     "id": "iter",
@@ -61,7 +61,7 @@
     "release": "1.23",
     "subject": "structs package",
     "text": "The structs package supplies types for modifying properties such as the memory layout of a containing struct.",
-    "citation": "https://go.dev/doc/go1.23#structs"
+    "citation": "https://go.dev/doc/go1.23#new-structs-package"
   },
   {
     "id": "os-root",
@@ -69,7 +69,7 @@
     "release": "1.24",
     "subject": "os.root",
     "text": "The os.Root type provides directory-limited filesystem operations. os.OpenRoot opens the root directory.",
-    "citation": "https://go.dev/doc/go1.24#osroot"
+    "citation": "https://go.dev/doc/go1.24#directory-limited-filesystem-access"
   },
   {
     "id": "bench-loop",
@@ -77,7 +77,7 @@
     "release": "1.24",
     "subject": "testing.b.loop",
     "text": "The testing.B.Loop method can drive benchmark iterations.",
-    "citation": "https://go.dev/doc/go1.24#testing-b-loop"
+    "citation": "https://go.dev/doc/go1.24#new-benchmark-function"
   },
   {
     "id": "weak",
@@ -93,6 +93,6 @@
     "release": "1.24",
     "subject": "testing/synctest",
     "text": "The experimental testing/synctest package runs goroutines in an isolated bubble. It requires GOEXPERIMENT=synctest.",
-    "citation": "https://go.dev/doc/go1.24#synctest"
+    "citation": "https://go.dev/doc/go1.24#testing-synctest"
   }
 ]

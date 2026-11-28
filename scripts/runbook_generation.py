@@ -44,10 +44,10 @@ def request(path, body):
         return json.load(reply)
 
 
-def generate(question, passages):
+def generate(question, passages, *, system=SYSTEM, schema=SCHEMA):
     numbered = "\n".join(f"[{index}] {text.strip()}" for index, text in enumerate(passages, 1))
     messages = [
-        {"role": "system", "content": SYSTEM},
+        {"role": "system", "content": system},
         {"role": "user", "content": f"Passages:\n{numbered or '(none)'}\n\nQuestion: {question}"},
     ]
     start = perf_counter()
@@ -57,7 +57,7 @@ def generate(question, passages):
         raise ValueError(f"Prompt exceeds the {INPUT_LIMIT}-token budget")
     result = request("/completion", {
         "prompt": tokens, "n_predict": OUTPUT_LIMIT, "temperature": 0,
-        "seed": 17, "cache_prompt": False, "json_schema": SCHEMA,
+        "seed": 17, "cache_prompt": False, "json_schema": schema,
     })
     elapsed = perf_counter() - start
     input_tokens, output_tokens = result["tokens_evaluated"], result["tokens_predicted"]
