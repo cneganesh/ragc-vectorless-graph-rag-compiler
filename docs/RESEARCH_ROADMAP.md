@@ -234,10 +234,29 @@ Linux CI compiled the 65,422-byte PDF in 62 ms. Both backends returned 240/240 e
 The test isolates page count and basic text extraction. The PDF has a single standard font and one statement per page. Page citations, scans, tables, multiple columns, and questions that need cross-page context require separate capability and evaluation. The Rust graph reads and reconstructs its workspace for ordinary query calls. The Python burst result applies only to the release lookup.
 
 
+## Go release notes head-to-head
+
+The solo-authored comparison uses 12 curated passages from the [Go 1.22](https://go.dev/doc/go1.22), [1.23](https://go.dev/doc/go1.23), and [1.24](https://go.dev/doc/go1.24) release notes. The [decision rule](../tests/fixtures/go-release/EXPERIMENT.md) and 22 primary labels were frozen in `8ae6666` before implementing the Go selector. The 18-question wording challenge was added after the selector was frozen in `523e21b`. It reuses the passages and tests phrasing, not corpus generalization.
+
+The exact route checks a single release, a supported intent, and a unique item. The RAG arm filters by explicit release where available, fuses BM25 and MiniLM ranks, and asks the pinned Qwen2.5-1.5B checkpoint to select one of the top three or withhold. Both systems render the selected passage and its published citation. Scoring requires the exact labeled passage, counts any selected passage on a nonanswer as incorrect, and groups clarification and abstention for the head-to-head. [Linux scores and per-question artifact](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46181642046).
+
+| Set | Route | Correct cited answers | Correct withholds | Incorrect answers | Invalid |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Primary | Exact | 12/12 | 10/10 | 0 | 0 |
+| Primary | Scoped RAG | 10/12 | 0/10 | 12 | 0 |
+| Post-freeze wording | Exact | 0/12 | 6/6 | 0 | 0 |
+| Post-freeze wording | Scoped RAG | 12/12 | 1/6 | 5 | 0 |
+
+RAG had the labeled evidence in its top three for all 24 answerable cases. Across this question mix it returned 22 correct and 17 incorrect answers, while the exact route returned 12 correct and zero incorrect answers. The exact route met its primary acceptance rule but is unsuitable as a standalone free-text chatbot. The tested RAG model had the better open-wording coverage and did not meet the withholding requirement. The one-run p95 was about 3.7–3.8 seconds for retrieval and local model selection, and under 0.05 ms for the in-process exact lookup. RAG used 40 model calls and 7,862 tokens. These timings exclude index construction and service infrastructure. The experiment used manually curated passages and a compact CPU model. Curation costs and performance on raw documents remain unmeasured.
+
+Keep exact lookup for explicit, bounded questions where false answers carry a cost. Test a hybrid that uses retrieval to propose an item for confirmation and only emits a fact after confirming the item and release. Compare it with a stronger RAG model and with the same RAG model given hard withholding rules. Measure answer accuracy, incorrect answers, and extra clarification turns on a fresh mix before retaining a separate compiled route. SQLite or a dictionary is sufficient for the exact release keys tested here.
+
+Run `python -B scripts/test_go_release_comparison.py` and `python -B scripts/go_release_comparison.py` locally. The evidence-gate workflow runs the model-backed comparison and stores the raw selections.
+
 ## Research measurements
 
 Record corpus and source versions, baseline and model versions, configuration, test split, and commands with each report. Compare exact answer correctness, citation support, coverage, wrong-answer rate among answered requests, cold and warm p50/p95 latency, and cost per correct answer. Charge ingestion, refresh, and fallback usage to the evaluated workload. Use the same generator and rubric on arms that require generation. Establish thresholds with pilot owners before grading results. If a simple baseline meets the goal, use its implementation and keep investigating where source evidence changes the routing decision.
 
 ## Resume work
 
-Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Use a held-out product to compare structured intake with retrieval and generation. For PDFs, evaluate page-level source evidence on a labeled public corpus before working on broad document Q&A. Validate enterprise data access and operating measurements before using real company sources. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
+Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Compare confirmed-item routing and stronger scoped RAG on a fresh workload, counting extra clarification turns. For PDFs, evaluate page-level source evidence on a labeled public corpus before working on broad document Q&A. Validate enterprise data access and operating measurements before using real company sources. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
