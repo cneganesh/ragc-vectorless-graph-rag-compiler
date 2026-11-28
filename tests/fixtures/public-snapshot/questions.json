@@ -1,0 +1,351 @@
+[
+  {
+    "id": "otel-1",
+    "service": "chatbot",
+    "question": "Who owns the service Chatbot directly depends on?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "proofs": [
+      [
+        "agent",
+        "Automation",
+        "architecture.md:41",
+        "owners.csv:2"
+      ]
+    ]
+  },
+  {
+    "id": "otel-2",
+    "service": "agent",
+    "question": "Who owns Agent's solid direct dependencies?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "proofs": [
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:50",
+        "owners.csv:3"
+      ]
+    ]
+  },
+  {
+    "id": "otel-3",
+    "service": "cart",
+    "question": "Which teams own the services Cart directly uses?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "proofs": [
+      [
+        "cache",
+        "Storage",
+        "architecture.md:55",
+        "owners.csv:4"
+      ],
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:56",
+        "owners.csv:3"
+      ]
+    ]
+  },
+  {
+    "id": "otel-4",
+    "service": "shipping",
+    "question": "Who owns both direct downstream services of Shipping?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "proofs": [
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:49",
+        "owners.csv:3"
+      ],
+      [
+        "quote",
+        "Fulfillment",
+        "architecture.md:63",
+        "owners.csv:5"
+      ]
+    ]
+  },
+  {
+    "id": "otel-5",
+    "service": "queue",
+    "question": "Which teams own Queue's immediate dependencies?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "proofs": [
+      [
+        "accounting",
+        "Finance",
+        "architecture.md:96",
+        "owners.csv:8"
+      ],
+      [
+        "fraud-detection",
+        "Risk",
+        "architecture.md:85",
+        "owners.csv:7"
+      ]
+    ]
+  },
+  {
+    "id": "otel-6",
+    "service": "product-catalog",
+    "question": "Who owns the direct dependencies of Product Catalog?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "proofs": [
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:47",
+        "owners.csv:3"
+      ],
+      [
+        "postgresql",
+        "Data",
+        "architecture.md:90",
+        "owners.csv:6"
+      ]
+    ]
+  },
+  {
+    "id": "otel-7",
+    "service": "react-native-app",
+    "question": "Who owns the direct dependency of the React Native App?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "proofs": [
+      [
+        "frontend-proxy",
+        "Edge",
+        "architecture.md:94",
+        "owners.csv:10"
+      ]
+    ]
+  },
+  {
+    "id": "otel-8",
+    "service": "accounting",
+    "question": "Which team owns Accounting's direct dependency?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "proofs": [
+      [
+        "postgresql",
+        "Data",
+        "architecture.md:95",
+        "owners.csv:6"
+      ]
+    ]
+  },
+  {
+    "id": "otel-9",
+    "service": "recommendation",
+    "question": "Do we know the owners of all Recommendation dependencies?",
+    "status": "unverified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [
+      "product-catalog"
+    ],
+    "proofs": [
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:88",
+        "owners.csv:3"
+      ]
+    ]
+  },
+  {
+    "id": "otel-10",
+    "service": "recommendation",
+    "question": "With my inventory access, who owns Recommendation's direct dependencies?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff",
+      "inventory"
+    ],
+    "missing": [],
+    "proofs": [
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:88",
+        "owners.csv:3"
+      ],
+      [
+        "product-catalog",
+        "Merchandising",
+        "architecture.md:87",
+        "inventory.csv:2"
+      ]
+    ]
+  },
+  {
+    "id": "otel-11",
+    "service": "payment",
+    "question": "Which team owns the service Payment depends on at time 30?",
+    "status": "conflicting",
+    "as_of": 30,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "proofs": [
+      [
+        "flagd",
+        "Alternate",
+        "architecture.md:83",
+        "conflict.csv:2"
+      ],
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:83",
+        "owners.csv:3"
+      ]
+    ]
+  },
+  {
+    "id": "otel-12",
+    "service": "payment",
+    "question": "Which team owns the service Payment depends on at time 35?",
+    "status": "verified",
+    "as_of": 35,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "proofs": [
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:83",
+        "owners.csv:3"
+      ]
+    ]
+  },
+  {
+    "id": "otel-13",
+    "service": "quote",
+    "question": "Who owns Quote's direct dependencies?",
+    "status": "unverified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "proofs": []
+  },
+  {
+    "id": "otel-14",
+    "service": "unknown",
+    "question": "Who owns Unknown's direct dependencies?",
+    "status": "unverified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "proofs": []
+  },
+  {
+    "id": "otel-15",
+    "service": "shipping",
+    "question": "Who owns Shipping's direct dependencies with no owner-directory access?",
+    "status": "unverified",
+    "as_of": 20,
+    "groups": [
+      "public"
+    ],
+    "missing": [
+      "flagd",
+      "quote"
+    ],
+    "proofs": []
+  },
+  {
+    "id": "otel-16",
+    "service": "frontend-proxy",
+    "question": "Which teams own the services Frontend Proxy directly calls?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "proofs": [
+      [
+        "chatbot",
+        "Automation",
+        "architecture.md:79",
+        "owners.csv:13"
+      ],
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:75",
+        "owners.csv:3"
+      ],
+      [
+        "flagd-ui",
+        "Flags",
+        "architecture.md:76",
+        "owners.csv:11"
+      ],
+      [
+        "frontend",
+        "Web",
+        "architecture.md:78",
+        "owners.csv:9"
+      ],
+      [
+        "image-provider",
+        "Media",
+        "architecture.md:77",
+        "owners.csv:12"
+      ]
+    ]
+  }
+]

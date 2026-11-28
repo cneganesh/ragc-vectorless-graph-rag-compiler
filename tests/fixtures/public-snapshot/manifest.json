@@ -1,0 +1,43 @@
+[
+  {
+    "source": "diagram",
+    "version": "03963087895f8351ab7e164882d6bd0d73c22e95",
+    "file": "architecture.md",
+    "effective_at": 0,
+    "expires_at": 100,
+    "audience": [
+      "staff",
+      "public"
+    ]
+  },
+  {
+    "source": "demo-owners",
+    "version": "synthetic-v1",
+    "file": "owners.csv",
+    "effective_at": 0,
+    "expires_at": 100,
+    "audience": [
+      "staff"
+    ]
+  },
+  {
+    "source": "demo-inventory",
+    "version": "synthetic-v1",
+    "file": "inventory.csv",
+    "effective_at": 0,
+    "expires_at": 100,
+    "audience": [
+      "inventory"
+    ]
+  },
+  {
+    "source": "demo-conflict",
+    "version": "synthetic-v1",
+    "file": "conflict.csv",
+    "effective_at": 25,
+    "expires_at": 35,
+    "audience": [
+      "staff"
+    ]
+  }
+]
