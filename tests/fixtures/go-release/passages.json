@@ -1,0 +1,98 @@
+[
+  {
+    "id": "loop-vars",
+    "product": "go",
+    "release": "1.22",
+    "subject": "loop variables",
+    "text": "New loop variables are created for each iteration of a for loop.",
+    "citation": "https://go.dev/doc/go1.22#language"
+  },
+  {
+    "id": "integer-range",
+    "product": "go",
+    "release": "1.22",
+    "subject": "range over integers",
+    "text": "A for loop can use an integer as its range expression.",
+    "citation": "https://go.dev/doc/go1.22#language"
+  },
+  {
+    "id": "range-preview",
+    "product": "go",
+    "release": "1.22",
+    "subject": "range over functions",
+    "text": "Range over functions is a preview enabled with the GOEXPERIMENT=rangefunc setting.",
+    "citation": "https://go.dev/doc/go1.22#language"
+  },
+  {
+    "id": "workspace-vendor",
+    "product": "go",
+    "release": "1.22",
+    "subject": "workspace vendoring",
+    "text": "Go workspaces can use a workspace vendor directory created by go work vendor.",
+    "citation": "https://go.dev/doc/go1.22#go-command"
+  },
+  {
+    "id": "range-stable",
+    "product": "go",
+    "release": "1.23",
+    "subject": "range over functions",
+    "text": "For-range supports iterator functions in the language without the Go 1.22 preview flag.",
+    "citation": "https://go.dev/doc/go1.23#language"
+  },
+  {
+    "id": "unique",
+    "product": "go",
+    "release": "1.23",
+    "subject": "unique package",
+    "text": "The unique package canonicalizes comparable values to handles.",
+    "citation": "https://go.dev/doc/go1.23#unique"
+  },
+  {
+    "id": "iter",
+    "product": "go",
+    "release": "1.23",
+    "subject": "iter package",
+    "text": "The iter package provides definitions for user-defined iterators.",
+    "citation": "https://go.dev/doc/go1.23#iterators"
+  },
+  {
+    "id": "structs",
+    "product": "go",
+    "release": "1.23",
+    "subject": "structs package",
+    "text": "The structs package supplies types for modifying properties such as the memory layout of a containing struct.",
+    "citation": "https://go.dev/doc/go1.23#structs"
+  },
+  {
+    "id": "os-root",
+    "product": "go",
+    "release": "1.24",
+    "subject": "os.root",
+    "text": "The os.Root type provides directory-limited filesystem operations. os.OpenRoot opens the root directory.",
+    "citation": "https://go.dev/doc/go1.24#osroot"
+  },
+  {
+    "id": "bench-loop",
+    "product": "go",
+    "release": "1.24",
+    "subject": "testing.b.loop",
+    "text": "The testing.B.Loop method can drive benchmark iterations.",
+    "citation": "https://go.dev/doc/go1.24#testing-b-loop"
+  },
+  {
+    "id": "weak",
+    "product": "go",
+    "release": "1.24",
+    "subject": "weak package",
+    "text": "The weak package provides weak references that do not keep an object reachable.",
+    "citation": "https://go.dev/doc/go1.24#weak"
+  },
+  {
+    "id": "synctest",
+    "product": "go",
+    "release": "1.24",
+    "subject": "testing/synctest",
+    "text": "The experimental testing/synctest package runs goroutines in an isolated bubble. It requires GOEXPERIMENT=synctest.",
+    "citation": "https://go.dev/doc/go1.24#synctest"
+  }
+]

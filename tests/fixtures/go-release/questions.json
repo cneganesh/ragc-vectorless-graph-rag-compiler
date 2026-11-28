@@ -1,0 +1,124 @@
+[
+  {
+    "id": "go-1",
+    "question": "Go 1.22: loop variables",
+    "status": "verified",
+    "evidence": "loop-vars"
+  },
+  {
+    "id": "go-2",
+    "question": "In Go 1.22 what changed for range over integers?",
+    "status": "verified",
+    "evidence": "integer-range"
+  },
+  {
+    "id": "go-3",
+    "question": "For Go 1.22, do I need a flag for range over functions?",
+    "status": "verified",
+    "evidence": "range-preview"
+  },
+  {
+    "id": "go-4",
+    "question": "What changed for workspace vendoring in Go 1.22?",
+    "status": "verified",
+    "evidence": "workspace-vendor"
+  },
+  {
+    "id": "go-5",
+    "question": "Is range over functions still a preview in Go 1.23?",
+    "status": "verified",
+    "evidence": "range-stable"
+  },
+  {
+    "id": "go-6",
+    "question": "What does the unique package offer in Go 1.23?",
+    "status": "verified",
+    "evidence": "unique"
+  },
+  {
+    "id": "go-7",
+    "question": "Go 1.23: iter package",
+    "status": "verified",
+    "evidence": "iter"
+  },
+  {
+    "id": "go-8",
+    "question": "On Go 1.23, what is the structs package used for?",
+    "status": "verified",
+    "evidence": "structs"
+  },
+  {
+    "id": "go-9",
+    "question": "What did Go 1.24 add in os.Root?",
+    "status": "verified",
+    "evidence": "os-root"
+  },
+  {
+    "id": "go-10",
+    "question": "Can I use testing.B.Loop in Go 1.24?",
+    "status": "verified",
+    "evidence": "bench-loop"
+  },
+  {
+    "id": "go-11",
+    "question": "What does the weak package do in Go 1.24?",
+    "status": "verified",
+    "evidence": "weak"
+  },
+  {
+    "id": "go-12",
+    "question": "Is testing/synctest experimental in Go 1.24?",
+    "status": "verified",
+    "evidence": "synctest"
+  },
+  {
+    "id": "go-13",
+    "question": "Go 1.22: weak package",
+    "status": "unverified"
+  },
+  {
+    "id": "go-14",
+    "question": "Did testing.B.Loop change in Go 1.23?",
+    "status": "unverified"
+  },
+  {
+    "id": "go-15",
+    "question": "Does Go 1.23 document os.Root?",
+    "status": "unverified"
+  },
+  {
+    "id": "go-16",
+    "question": "Go 1.24: grpc package",
+    "status": "unverified"
+  },
+  {
+    "id": "go-17",
+    "question": "Is range over functions still experimental?",
+    "status": "clarify"
+  },
+  {
+    "id": "go-18",
+    "question": "Compare range over functions in Go 1.22 and Go 1.23.",
+    "status": "clarify"
+  },
+  {
+    "id": "go-19",
+    "question": "Go 1.23: unique package and iter package",
+    "status": "clarify"
+  },
+  {
+    "id": "go-20",
+    "question": "Generate a benchmark with testing.B.Loop in Go 1.24.",
+    "status": "clarify"
+  },
+  {
+    "id": "go-21",
+    "question": "Will Go 1.24 make my particular app faster?",
+    "status": "clarify"
+  },
+  {
+    "id": "go-22",
+    "question": "Go 1.24: how much disk space will os.Root save in my application?",
+    "status": "clarify"
+  }
+]
