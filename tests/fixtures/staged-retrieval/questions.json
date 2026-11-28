@@ -1,0 +1,292 @@
+[
+  {
+    "id": "staged-1",
+    "service": "ad",
+    "question": "Which team owns the service that Ad directly calls?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "edges": [
+      "architecture.md:45"
+    ],
+    "proofs": [
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:45",
+        "owners.csv:3"
+      ]
+    ]
+  },
+  {
+    "id": "staged-2",
+    "service": "email",
+    "question": "Who maintains Email's immediate downstream service?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "edges": [
+      "architecture.md:48"
+    ],
+    "proofs": [
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:48",
+        "owners.csv:3"
+      ]
+    ]
+  },
+  {
+    "id": "staged-3",
+    "service": "mcp",
+    "question": "Who owns the service MCP directly contacts?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "edges": [
+      "architecture.md:81"
+    ],
+    "proofs": [
+      [
+        "frontend",
+        "Web",
+        "architecture.md:81",
+        "owners.csv:9"
+      ]
+    ]
+  },
+  {
+    "id": "staged-4",
+    "service": "internet",
+    "question": "Who owns the entry point that Internet connects to?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "edges": [
+      "architecture.md:92"
+    ],
+    "proofs": [
+      [
+        "frontend-proxy",
+        "Edge",
+        "architecture.md:92",
+        "owners.csv:10"
+      ]
+    ]
+  },
+  {
+    "id": "staged-5",
+    "service": "load-generator",
+    "question": "Name the teams behind every direct Load Generator dependency.",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "edges": [
+      "architecture.md:51",
+      "architecture.md:93"
+    ],
+    "proofs": [
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:51",
+        "owners.csv:3"
+      ],
+      [
+        "frontend-proxy",
+        "Edge",
+        "architecture.md:93",
+        "owners.csv:10"
+      ]
+    ]
+  },
+  {
+    "id": "staged-6",
+    "service": "checkout",
+    "question": "From the scoped records, identify Checkout's direct dependency owners and any owner that is missing.",
+    "status": "unverified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [
+      "product-catalog"
+    ],
+    "edges": [
+      "architecture.md:46",
+      "architecture.md:53",
+      "architecture.md:54",
+      "architecture.md:58",
+      "architecture.md:59",
+      "architecture.md:60",
+      "architecture.md:61",
+      "architecture.md:62"
+    ],
+    "proofs": [
+      [
+        "cart",
+        "Commerce",
+        "architecture.md:54",
+        "owners.csv:15"
+      ],
+      [
+        "currency",
+        "Finance",
+        "architecture.md:53",
+        "owners.csv:16"
+      ],
+      [
+        "email",
+        "Messaging",
+        "architecture.md:59",
+        "owners.csv:21"
+      ],
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:46",
+        "owners.csv:3"
+      ],
+      [
+        "payment",
+        "Money",
+        "architecture.md:58",
+        "owners.csv:20"
+      ],
+      [
+        "queue",
+        "Streaming",
+        "architecture.md:60",
+        "owners.csv:22"
+      ],
+      [
+        "shipping",
+        "Fulfillment",
+        "architecture.md:62",
+        "owners.csv:18"
+      ]
+    ]
+  },
+  {
+    "id": "staged-7",
+    "service": "email",
+    "question": "Who owns the direct downstream service of Email while the alternate ownership record is active?",
+    "status": "conflicting",
+    "as_of": 30,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "edges": [
+      "architecture.md:48"
+    ],
+    "proofs": [
+      [
+        "flagd",
+        "Alternate",
+        "architecture.md:48",
+        "conflict.csv:2"
+      ],
+      [
+        "flagd",
+        "Flags",
+        "architecture.md:48",
+        "owners.csv:3"
+      ]
+    ]
+  },
+  {
+    "id": "staged-8",
+    "service": "image-provider",
+    "question": "Are there owners listed for any services called directly by Image Provider?",
+    "status": "unverified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "edges": [],
+    "proofs": []
+  },
+  {
+    "id": "staged-9",
+    "service": "artist-lookup",
+    "question": "Who owns the resource that artist-lookup directly depends on?",
+    "status": "verified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "edges": [
+      "artist-lookup-component.yaml:39"
+    ],
+    "proofs": [
+      [
+        "artists-db",
+        "team-a",
+        "artist-lookup-component.yaml:39",
+        "artists-db-resource.yaml:8"
+      ]
+    ]
+  },
+  {
+    "id": "staged-10",
+    "service": "artist-lookup",
+    "question": "With only public access, can we establish the owner of artist-lookup's direct dependency?",
+    "status": "unverified",
+    "as_of": 20,
+    "groups": [
+      "public"
+    ],
+    "missing": [
+      "artists-db"
+    ],
+    "edges": [
+      "artist-lookup-component.yaml:39"
+    ],
+    "proofs": []
+  },
+  {
+    "id": "staged-11",
+    "service": "artist-lookup",
+    "question": "At time 100, what can these snapshots still prove about artist-lookup's dependency owners?",
+    "status": "unverified",
+    "as_of": 100,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "edges": [],
+    "proofs": []
+  },
+  {
+    "id": "staged-12",
+    "service": "artists-db",
+    "question": "Does the artists-db record establish any direct dependencies whose owners can be identified?",
+    "status": "unverified",
+    "as_of": 20,
+    "groups": [
+      "staff"
+    ],
+    "missing": [],
+    "edges": [],
+    "proofs": []
+  }
+]
