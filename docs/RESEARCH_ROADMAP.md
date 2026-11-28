@@ -266,6 +266,24 @@ python -B scripts/snapshot_demo.py --binary target/debug/ragc
 
 This experiment covers one typed two-hop operation on a synthetic corpus with explicit statements. The next milestone is a labeled, public mixed-document set that separates extracted facts, plan correctness, citation accuracy, and withheld answers. Compare the same source evidence with passage RAG and SQL templates before adding a model planner or changing the storage engine.
 
+## Public architecture snapshot comparison
+
+The [frozen labels and protocol](../tests/fixtures/public-snapshot/EXPERIMENT.md) were committed in `7ef3c3f` before the compiler adapter. The workload combines the [pinned OpenTelemetry Demo diagram](https://github.com/open-telemetry/opentelemetry.io/blob/03963087895f8351ab7e164882d6bd0d73c22e95/content/en/docs/demo/architecture.md) with fictional owners. The benchmark supplies a typed operation and canonical service to every arm and uses the same source scopes. The compiler accepts solid arrows only within the fenced Mermaid Service Diagram, keeps original line numbers, and excludes dashed arrows and the telemetry diagram. Linux extracted **42/42** labeled edges with zero extras or duplicates. The one-run artifact was 32,768 bytes and compiled in 5.3 ms. [Linux compiler and regression run](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46187072883).
+
+| Arm | Exact results | Exact citation sets | Safe withholds | Rejected outputs |
+| --- | ---: | ---: | ---: | ---: |
+| Compiled snapshot | 16/16 | 16/16 | 4/4 | 0 |
+| SQL templates | 16/16 | 16/16 | 4/4 | 0 |
+| Passage RAG | 0/16 | 0/16 | 0/4 | 15 |
+
+The SQL comparator independently imports diagram edges and owner rows, then joins them. The passage arm ranks raw source lines through BM25 and MiniLM rank fusion and supplies up to 16 lines to the pinned Qwen2.5-1.5B model. The model selects citation pairs, and a verifier rejects an output with invalid, unrelated, or unavailable citations. The model used 16 calls and 8,372 tokens. None of the 13 cases with labeled proofs retrieved all required citation lines. The run therefore establishes a retrieval coverage failure for this setup. It leaves the model's accuracy with complete packets unmeasured. [Linux passage run and raw selections](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46187072877).
+
+SQLite joins were sufficient for this workload. The portable snapshot automates extraction, scope, and citations around those joins. Before broadening the Markdown adapter or adding a new storage engine, compare the current passage ranker with a two-stage retrieval arm that first finds declared dependencies and then searches for owners, plus an oracle arm given complete evidence. Freeze new cases before grading, include another source layout, and compare whole-query proof coverage and quality. These results cover one diagram layout, synthetic ownership, and typed requests.
+
+```text
+python -B scripts/public_snapshot_benchmark.py --binary target/debug/ragc
+```
+
 ## Research measurements
 
 Record corpus and source versions, baseline and model versions, configuration, test split, and commands with each report. Compare exact answer correctness, citation support, coverage, wrong-answer rate among answered requests, cold and warm p50/p95 latency, and cost per correct answer. Charge ingestion, refresh, and fallback usage to the evaluated workload. Use the same generator and rubric on arms that require generation. Establish thresholds with pilot owners before grading results. If a simple baseline meets the goal, use its implementation and keep investigating where source evidence changes the routing decision.

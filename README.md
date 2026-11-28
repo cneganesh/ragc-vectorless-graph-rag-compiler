@@ -22,7 +22,7 @@ To use your own files, create a JSON manifest with one entry per source version.
 ]
 ```
 
-Use one explicit statement per extracted line in text and searchable PDFs, such as `Billing depends on Ledger.` or `Ledger is owned by Platform.` Names are case-sensitive. The starter prose profile accepts letters, digits, underscores, and hyphens in names. CSV inputs use the columns `service,relation,value` with `owner` or `depends_on`. Compilation reports unmatched lines and textless PDF pages. The starter profile does not interpret arbitrary prose, OCR scans, or extract PDF tables.
+Use one explicit statement per extracted line in text and searchable PDFs, such as `Billing depends on Ledger.` or `Ledger is owned by Platform.` Names are case-sensitive. The starter prose profile accepts letters, digits, underscores, and hyphens in names. CSV inputs use the columns `service,relation,value` with `owner` or `depends_on`. Markdown also accepts solid arrows within a fenced Mermaid Service Diagram. That adapter preserves line citations and lowercases diagram identifiers. Compilation reports unmatched lines and textless PDF pages. The starter profile does not interpret arbitrary prose, OCR scans, or extract PDF tables.
 
 ```text
 cargo run -- snapshot compile --manifest sources.json --out team.ragc
