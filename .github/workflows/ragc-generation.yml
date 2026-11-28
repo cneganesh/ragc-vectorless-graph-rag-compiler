@@ -8,6 +8,9 @@ on:
       - .github/workflows/ragc-generation.yml
       - scripts/runbook_generation.py
       - scripts/runbook_benchmark.py
+      - scripts/release_facts.py
+      - scripts/release_generation.py
+      - tests/fixtures/release-facts/**
       - tests/fixtures/runbooks/**
 
 permissions:
@@ -67,6 +70,15 @@ jobs:
             printf '::notice title=Runbook generation benchmark::%s\n' "$line"
           done < target/generation/summary.txt
 
+          echo '### Public release probes with the same generator' >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          python -B scripts/release_generation.py --report target/generation/release-results.json \
+            | tee -a "$GITHUB_STEP_SUMMARY" target/generation/release-summary.txt
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do
+            printf '::notice title=Release generation benchmark::%s\n' "$line"
+          done < target/generation/release-summary.txt
+
       - name: Save per-question results
         if: always()
         uses: actions/upload-artifact@v4
@@ -75,5 +87,7 @@ jobs:
           path: |
             target/generation/report.json
             target/generation/summary.txt
+            target/generation/release-results.json
+            target/generation/release-summary.txt
           if-no-files-found: ignore
           retention-days: 30

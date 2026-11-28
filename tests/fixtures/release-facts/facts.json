@@ -1,0 +1,182 @@
+[
+  {
+    "id": "py-distutils-310",
+    "product": "python",
+    "release": "3.10",
+    "subject": "distutils",
+    "event": "deprecated",
+    "text": "Python deprecated the standard-library distutils package in 3.10.",
+    "citation": "https://github.com/python/cpython/blob/v3.12.0/Doc/whatsnew/3.12.rst#L1480-L1484"
+  },
+  {
+    "id": "py-distutils-312",
+    "product": "python",
+    "release": "3.12",
+    "subject": "distutils",
+    "event": "removed",
+    "text": "Python removed distutils from the standard library in 3.12.",
+    "citation": "https://github.com/python/cpython/blob/v3.12.0/Doc/whatsnew/3.12.rst#L1480-L1484"
+  },
+  {
+    "id": "py-audioop-311",
+    "product": "python",
+    "release": "3.11",
+    "subject": "audioop",
+    "event": "deprecated",
+    "text": "Python deprecated audioop in 3.11.",
+    "citation": "https://github.com/python/cpython/blob/v3.13.0/Doc/whatsnew/3.13.rst#L1493-L1502"
+  },
+  {
+    "id": "py-audioop-313",
+    "product": "python",
+    "release": "3.13",
+    "subject": "audioop",
+    "event": "removed",
+    "text": "Python removed audioop from the standard library in 3.13.",
+    "citation": "https://github.com/python/cpython/blob/v3.13.0/Doc/whatsnew/3.13.rst#L1493-L1502"
+  },
+  {
+    "id": "py-cgi-311",
+    "product": "python",
+    "release": "3.11",
+    "subject": "cgi",
+    "event": "deprecated",
+    "text": "Python deprecated the cgi module in 3.11.",
+    "citation": "https://github.com/python/cpython/blob/v3.13.0/Doc/whatsnew/3.13.rst#L1493-L1507"
+  },
+  {
+    "id": "py-cgi-313",
+    "product": "python",
+    "release": "3.13",
+    "subject": "cgi",
+    "event": "removed",
+    "text": "Python removed the cgi module in 3.13.",
+    "citation": "https://github.com/python/cpython/blob/v3.13.0/Doc/whatsnew/3.13.rst#L1493-L1507"
+  },
+  {
+    "id": "py-asyncore-312",
+    "product": "python",
+    "release": "3.12",
+    "subject": "asyncore",
+    "event": "removed",
+    "text": "Python removed asyncore in 3.12. The release notes point users to asyncio.",
+    "citation": "https://github.com/python/cpython/blob/v3.12.0/Doc/whatsnew/3.12.rst#L1458-L1461"
+  },
+  {
+    "id": "py-asynchat-312",
+    "product": "python",
+    "release": "3.12",
+    "subject": "asynchat",
+    "event": "removed",
+    "text": "Python removed asynchat in 3.12. The release notes point users to asyncio.",
+    "citation": "https://github.com/python/cpython/blob/v3.12.0/Doc/whatsnew/3.12.rst#L1458-L1461"
+  },
+  {
+    "id": "py-lib2to3-311",
+    "product": "python",
+    "release": "3.11",
+    "subject": "lib2to3",
+    "event": "deprecated",
+    "text": "Python deprecated lib2to3 in 3.11.",
+    "citation": "https://github.com/python/cpython/blob/v3.13.0/Doc/whatsnew/3.13.rst#L1585-L1587"
+  },
+  {
+    "id": "py-lib2to3-313",
+    "product": "python",
+    "release": "3.13",
+    "subject": "lib2to3",
+    "event": "removed",
+    "text": "Python removed the lib2to3 module and the 2to3 program in 3.13.",
+    "citation": "https://github.com/python/cpython/blob/v3.13.0/Doc/whatsnew/3.13.rst#L1585-L1587"
+  },
+  {
+    "id": "k-cronjob-old",
+    "product": "kubernetes",
+    "release": "1.25",
+    "subject": "batch/v1beta1 cronjob",
+    "event": "removed",
+    "text": "Kubernetes 1.25 stopped serving batch/v1beta1 CronJob. Use batch/v1.",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#cronjob-v125"
+  },
+  {
+    "id": "k-cronjob-new",
+    "product": "kubernetes",
+    "release": "1.21",
+    "subject": "batch/v1 cronjob",
+    "event": "introduced",
+    "text": "Kubernetes 1.21 made the batch/v1 CronJob API available.",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#cronjob-v125"
+  },
+  {
+    "id": "k-pdb-old",
+    "product": "kubernetes",
+    "release": "1.25",
+    "subject": "policy/v1beta1 poddisruptionbudget",
+    "event": "removed",
+    "text": "Kubernetes 1.25 stopped serving policy/v1beta1 PodDisruptionBudget. Use policy/v1.",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#poddisruptionbudget-v125"
+  },
+  {
+    "id": "k-pdb-new",
+    "product": "kubernetes",
+    "release": "1.21",
+    "subject": "policy/v1 poddisruptionbudget",
+    "event": "introduced",
+    "text": "Kubernetes 1.21 made the policy/v1 PodDisruptionBudget API available.",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#poddisruptionbudget-v125"
+  },
+  {
+    "id": "k-hpa-old",
+    "product": "kubernetes",
+    "release": "1.25",
+    "subject": "autoscaling/v2beta1 horizontalpodautoscaler",
+    "event": "removed",
+    "text": "Kubernetes 1.25 stopped serving autoscaling/v2beta1 HorizontalPodAutoscaler. Use autoscaling/v2.",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#horizontalpodautoscaler-v125"
+  },
+  {
+    "id": "k-hpa-beta2",
+    "product": "kubernetes",
+    "release": "1.26",
+    "subject": "autoscaling/v2beta2 horizontalpodautoscaler",
+    "event": "removed",
+    "text": "Kubernetes 1.26 stopped serving autoscaling/v2beta2 HorizontalPodAutoscaler. Use autoscaling/v2.",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#horizontalpodautoscaler-v126"
+  },
+  {
+    "id": "k-hpa-new",
+    "product": "kubernetes",
+    "release": "1.23",
+    "subject": "autoscaling/v2 horizontalpodautoscaler",
+    "event": "introduced",
+    "text": "Kubernetes 1.23 made the autoscaling/v2 HorizontalPodAutoscaler API available.",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#horizontalpodautoscaler-v125"
+  },
+  {
+    "id": "k-ingress-old",
+    "product": "kubernetes",
+    "release": "1.22",
+    "subject": "networking.k8s.io/v1beta1 ingress",
+    "event": "removed",
+    "text": "Kubernetes 1.22 stopped serving networking.k8s.io/v1beta1 Ingress. Use networking.k8s.io/v1.",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#ingress-v122"
+  },
+  {
+    "id": "k-ingress-ext",
+    "product": "kubernetes",
+    "release": "1.22",
+    "subject": "extensions/v1beta1 ingress",
+    "event": "removed",
+    "text": "Kubernetes 1.22 stopped serving extensions/v1beta1 Ingress. Use networking.k8s.io/v1.",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#ingress-v122"
+  },
+  {
+    "id": "k-ingress-new",
+    "product": "kubernetes",
+    "release": "1.19",
+    "subject": "networking.k8s.io/v1 ingress",
+    "event": "introduced",
+    "text": "Kubernetes 1.19 made the networking.k8s.io/v1 Ingress API available.",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#ingress-v122"
+  }
+]

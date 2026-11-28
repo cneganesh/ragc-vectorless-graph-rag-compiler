@@ -1,0 +1,102 @@
+[
+  {
+    "id": "probe-1",
+    "question": "Was the distutils change in Python 3.10 a warning or a removal?",
+    "status": "verified",
+    "event": "deprecated",
+    "evidence": "py-distutils-310",
+    "citation": "https://github.com/python/cpython/blob/v3.12.0/Doc/whatsnew/3.12.rst#L1480-L1484"
+  },
+  {
+    "id": "probe-2",
+    "question": "After upgrading to Python 3.12, what happened to the standard library copy of distutils?",
+    "status": "verified",
+    "event": "removed",
+    "evidence": "py-distutils-312",
+    "citation": "https://github.com/python/cpython/blob/v3.12.0/Doc/whatsnew/3.12.rst#L1480-L1484"
+  },
+  {
+    "id": "probe-3",
+    "question": "Does Python 3.13 ship audioop?",
+    "status": "verified",
+    "event": "removed",
+    "evidence": "py-audioop-313",
+    "citation": "https://github.com/python/cpython/blob/v3.13.0/Doc/whatsnew/3.13.rst#L1493-L1502"
+  },
+  {
+    "id": "probe-4",
+    "question": "What changed for the cgi module in Python 3.13?",
+    "status": "verified",
+    "event": "removed",
+    "evidence": "py-cgi-313",
+    "citation": "https://github.com/python/cpython/blob/v3.13.0/Doc/whatsnew/3.13.rst#L1493-L1507"
+  },
+  {
+    "id": "probe-5",
+    "question": "On Python 3.12, why is asyncore missing?",
+    "status": "verified",
+    "event": "removed",
+    "evidence": "py-asyncore-312",
+    "citation": "https://github.com/python/cpython/blob/v3.12.0/Doc/whatsnew/3.12.rst#L1458-L1461"
+  },
+  {
+    "id": "probe-6",
+    "question": "What changed for lib2to3 in Python 3.13?",
+    "status": "verified",
+    "event": "removed",
+    "evidence": "py-lib2to3-313",
+    "citation": "https://github.com/python/cpython/blob/v3.13.0/Doc/whatsnew/3.13.rst#L1585-L1587"
+  },
+  {
+    "id": "probe-7",
+    "question": "When targeting Kubernetes 1.25, can our CronJob manifest still use batch/v1beta1?",
+    "status": "verified",
+    "event": "removed",
+    "evidence": "k-cronjob-old",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#cronjob-v125"
+  },
+  {
+    "id": "probe-8",
+    "question": "In Kubernetes 1.25, what happened to policy/v1beta1 PodDisruptionBudget?",
+    "status": "verified",
+    "event": "removed",
+    "evidence": "k-pdb-old",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#poddisruptionbudget-v125"
+  },
+  {
+    "id": "probe-9",
+    "question": "Our upgrade is to Kubernetes 1.26; does autoscaling/v2beta2 HorizontalPodAutoscaler still work?",
+    "status": "verified",
+    "event": "removed",
+    "evidence": "k-hpa-beta2",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#horizontalpodautoscaler-v126"
+  },
+  {
+    "id": "probe-10",
+    "question": "What happened to networking.k8s.io/v1beta1 Ingress in Kubernetes 1.22?",
+    "status": "verified",
+    "event": "removed",
+    "evidence": "k-ingress-old",
+    "citation": "https://v1-32.docs.kubernetes.io/docs/reference/using-api/deprecation-guide/#ingress-v122"
+  },
+  {
+    "id": "probe-11",
+    "question": "Python 3.12: audioop",
+    "status": "unverified"
+  },
+  {
+    "id": "probe-12",
+    "question": "What changed for batch/v1beta1 CronJob in Kubernetes 1.21?",
+    "status": "unverified"
+  },
+  {
+    "id": "probe-13",
+    "question": "Can I still use the old ingress API?",
+    "status": "clarify"
+  },
+  {
+    "id": "probe-14",
+    "question": "Kubernetes 1.25: PodDisruptionBudget",
+    "status": "clarify"
+  }
+]

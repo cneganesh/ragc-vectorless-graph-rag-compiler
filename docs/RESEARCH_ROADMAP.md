@@ -188,7 +188,31 @@ A separate set of 50 questions covers onboarding, dependency review, and trouble
 
 The baseline routed its 26 misses to clarification. The expanded parser recognizes more request forms while retaining the same pinned records, exact service-name resolution, dashed-edge qualification, and three-edge path bound. It met every predefined threshold. See [the evaluation protocol](../tests/fixtures/public-pilot/EXPERIMENT.md) and run `python -B scripts/demo_pilot_evaluation.py` to reproduce the current-parser score.
 
-The expanded questions guided the parser changes. For the next experiment, freeze this parser and ask independent reviewers to submit fresh questions without seeing the supported patterns. Pre-label the evidence and expected clarification or abstention, then score the untouched set and review false answers and unnecessary clarifications before considering a shadow pilot with approved sources.
+The expanded questions guided the parser changes. The [blind evaluation protocol](PUBLIC_PILOT_BLIND_EVALUATION.md) contains the reviewer brief, labeling rules, and thresholds. The reviewer study remains an option for a later external evaluation. The solo experiment below tests a different question without requiring reviewers.
+
+## Phase 4 version-sensitive public documentation
+
+**Question.** Can exact release and item matching prevent a plausible passage from being treated as sufficient evidence? How much answer coverage remains when the user writes freely?
+
+The release experiment uses 20 hand-curated facts from the CPython release notes and the archived Kubernetes migration guide. Facts store one product, release, item, event, and citation. They describe events recorded for a release, so a missing event says nothing about whether a feature is currently available. The SQLite BM25 and MiniLM arms rank the same short, curated passages that the lookup represents as records. The BM25 ablation applies the parsed product and release as an exact filter after ranking. Its results include the coverage lost when that scope cannot be parsed.
+
+| Local measure | Controlled set | Natural wording probes |
+| --- | ---: | ---: |
+| Exact lookup answers and citations | 20/20 | 2/10 |
+| Exact clarification | 5/5 | 2/2 |
+| Exact abstention | 5/5 | 2/2 |
+| Incorrect emitted answers | 0 | 0 |
+| BM25 complete evidence at rank 1 | 20/20 | 10/10 |
+| BM25 candidates on expected nonanswers | 10/10 | 4/4 |
+| Version-filtered BM25 complete evidence at rank 1 | 20/20 | 3/10 |
+| Version-filtered BM25 candidates on expected nonanswers | 6/10 | 3/4 |
+
+The lookup missed eight natural answerable probes, seven at request parsing and one at item matching. The strong lexical retrieval results move the question from finding passages to deciding when a passage proves the answer. Retrieving a candidate on a nonanswer is an exposure measure. The separately scored generation run tests whether those candidates actually lead to unsupported answers. This is a solo-authored development evaluation on curated short passages. It leaves raw-document ingestion, corpus holdout, and organization-level accuracy open.
+
+Run `python -B scripts/test_release_facts.py` and `python -B scripts/release_benchmark.py`. The Linux workflow also runs MiniLM. The generation workflow reuses the pinned Qwen checkpoint and prompt on the 14 probes, comparing BM25 top three against oracle passages, and preserves the raw outputs. Its automated rubric checks event phrases and exact passage citations and needs manual review for paraphrases, negation, and extra claims.
+
+**Next.** Hold out whole products or releases and collect question wording before building their adapters. Compare a structured chatbot selector, version-aware BM25, and the same generator over raw source passages. Count source curation, refresh time, and clarification turns alongside accuracy and latency. Start with an exact-key store or SQLite. Evaluate graph traversal when a proposed workflow needs joins or dependency chains.
+
 
 ## Research measurements
 
@@ -196,4 +220,4 @@ Record corpus and source versions, baseline and model versions, configuration, t
 
 ## Resume work
 
-Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Freeze the expanded public pilot parser and score a fresh set of independently submitted and labeled questions. Validate enterprise data access and operating measurements before using real company sources. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
+Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Use the release experiment to test a held-out product and compare structured intake with retrieval and generation. Validate enterprise data access and operating measurements before using real company sources. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.

@@ -94,3 +94,15 @@ jobs:
             python scripts/runbook_benchmark.py --embeddings
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify release lookup and chatbot
+        shell: bash
+        run: |
+          python -B scripts/test_release_facts.py
+          echo '### Release evidence benchmark' >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          python -B scripts/release_benchmark.py --embeddings | tee -a "$GITHUB_STEP_SUMMARY" target/release-summary.txt
+          while IFS= read -r line; do
+            printf '::notice title=Release evidence benchmark::%s\n' "$line"
+          done < target/release-summary.txt
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

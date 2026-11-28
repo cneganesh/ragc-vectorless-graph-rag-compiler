@@ -1,221 +1,54 @@
-# RAGC - Zero-LLM Knowledge Graph Compiler
+# RAGC
 
-**Vectorless RAG with compiled knowledge files that AI can directly understand.**
+RAGC is an independent research prototype for answering bounded questions from verifiable records. The Rust CLI compiles documents into a local graph and queries explicit service-catalog facts. A small Python reference implementation tests a simpler idea for version-sensitive documentation. Where a question identifies a product, release, and item, an exact lookup can return the recorded event and its source without calling a model.
 
-> Minimize LLM cost while achieving sub-millisecond retrieval. Replace vector DB with a compiled knowledge file that contains the AI's understanding.
+## Try the chatbot
 
-## Overview
+From the repository root with Python 3.11 or newer:
 
-RAGC (Rust-based **R**AG **A**tomized **G**raph **C**ompiler) is a zero-cost knowledge graph implementation that:
-- Uses **no embeddings** or ANN indexes
-- Provides **pure graph traversal** with compiled binary format
-- Achieves **sub-millisecond** query response times
-- Offers **O(1) entity type lookups** via pre-computed indices
-
-## Architecture
-
-```
-┌─────────────────┐
-│  INPUT DOCS     │── txt, PDF, DOCX, XLSX, PPTX, CSV, SQL
-└─────────────────┘
-         │
-         ▼
-┌─────────────────┐     ┌─────────────────┐
-│  COMPILER       │──▶│ Binary Format   │── .bin (fast load)
-│ Pattern + ML    │     │ .rustc (source) │── .rustc (compile)
-└─────────────────┘     └─────────────────┘
-         │                       │
-         └───────────┬───────────┘
-                     ▼
-           ┌─────────────────┐
-           │   LLM QUERY     │── entities, neighbors, path, count
-           └─────────────────┘
-                     │
-                     ▼
-           ┌─────────────────┐
-           │  TEXT/METRIC    │── O(1) count, sub-ms queries
-           └─────────────────┘
+```text
+python -B scripts/release_chat.py
 ```
 
-## Installation
+Try these messages:
 
-### Prerequisites
-- Rust 1.83+ (2024 edition)
-- MinGW-w64 GCC toolchain (Windows) or appropriate build tools
+- `Python 3.10: distutils` reports deprecation.
+- `Python 3.12: distutils` reports removal.
+- `Kubernetes 1.25: batch/v1beta1 CronJob` gives the documented API change.
+- `Python 3.13: distutils` reports that there is no matching event in this dataset.
+- `What happened to CronJob?` asks for the release and API version.
 
-### Build
+The chatbot uses the bundled public-source facts. It runs offline without Docker, a Rust build, or an API key. Ask about one release at a time. Type `/quit` to exit.
 
-```bash
-git clone https://github.com/yourname/ragc.git
-cd ragc
-cargo build --release
+## Connect an existing chatbot
+
+Call the command below from your backend for a single JSON result. Pass the question as a subprocess argument with shell execution disabled. In a Python service, import `ReleaseFacts` from `scripts/release_facts.py`, load it once at startup, and call `answer(question)` for each turn.
+
+```text
+python -B scripts/release_chat.py --question "Python 3.12: distutils"
 ```
 
-### Docker Build (Alternative)
+Render `message` and `citations` for `verified`. For `clarify`, ask for the missing release or item or present a structured selector. For `unverified`, show that the approved catalog lacks evidence. If you later add fallback, keep its answer provenance visible and validate any asserted facts against policy and sources.
 
-```bash
-docker build -t ragc .
-docker run --rm ragc ragc --help
+## Test the research
+
+```text
+python -B scripts/test_release_facts.py
+python -B scripts/release_benchmark.py
+python -B scripts/demo_pilot.py --benchmark tests/fixtures/public-pilot/questions.json
 ```
 
-## Usage
+[Research roadmap](docs/RESEARCH_ROADMAP.md) records the hypotheses, scores, and limitations. See the [production path](docs/PRODUCTION_PATH.md) for an organization-facing pilot.
 
-### Compile Documents
+## Rust CLI and library
 
-```bash
-# Compile a text document
-cargo run -- compile --input document.txt --schema schema.yaml --out workspace
+Use a Rust toolchain on Linux with native build tools. GitHub Actions runs the Rust suite on Linux for contributors on restricted Windows machines.
 
-# Compile with binary output (fast queries)
-cargo run -- compile --input document.txt --schema schema.yaml --out workspace --format binary
+```text
+cargo test
+cargo run -- compile --input tests/fixtures/docs/example.txt --schema tests/fixtures/schema.yaml --out scratch.rag
+cargo run -- query --workspace scratch.rag --format json "entities Person"
+cargo run -- catalog --source tests/fixtures/catalog/services.csv owner Billing
 ```
 
-### Query the Workspace
-
-```bash
-# Count entities by type (fast O(1) with binary format)
-cargo run -- query --workspace workspace --count "entities Person"
-
-# Find related entities
-cargo run -- query --workspace workspace neighbors Person_0
-
-# Find paths between entities
-cargo run -- query --workspace workspace path Person_0 Organization_1
-
-# Search by property
-cargo run -- query --workspace workspace "properties domain"
-```
-
-### Output Formats
-
-```bash
-# Text format (default)
-cargo run -- query --workspace workspace --format text "entities Person"
-
-# JSON format
-cargo run -- query --workspace workspace --format json "entities Person"
-
-# CSV format
-cargo run -- query --workspace workspace --format csv "entities Person"
-
-# Markdown format
-cargo run -- query --workspace workspace --format markdown "entities Person"
-```
-
-## Features
-
-### Phase 1: Clean Graph Extraction
-- ✅ Entity IDs: `Person_0`, `Organization_1` format
-- ✅ Property extraction: `{name: "Alice", domain: "acme.com"}`
-- ✅ Correct edge connections: no self-loops
-
-### Phase 2: Binary Format
-- ✅ `.bin` file for fast loading
-- ✅ `.rustc` file for Rust code compilation
-- ✅ O(1) type lookup via pre-computed indices
-- ✅ Count queries in microseconds
-
-### Phase 3: ONNX ML Integration (Optional)
-- ✅ Named Entity Recognition via ONNX Runtime
-- ✅ Property extraction with confidence scoring
-- ✅ Fallback to pattern matching when ML unavailable
-
-### Phase 4: Office Document Support
-- ✅ DOCX, XLSX, PPTX support via office_oxide
-- ✅ Legacy formats: DOC, XLS, PPT
-- ✅ 5-10× faster than Python alternatives
-
-## Project Structure
-
-```
-ragc/
-├── src/              # Source code
-│   ├── binary.rs     # Binary format generation
-│   ├── binary_loader.rs  # Fast binary loading
-│   ├── compiler.rs   # Main compilation logic
-│   ├── ingest.rs     # Document ingestion
-│   ├── onnx_ml.rs    # ONNX ML integration
-│   ├── query.rs      # Query execution
-│   ├── storage.rs    # Graph storage
-│   └── lib.rs        # Public API
-├── tests/            # Test suite
-│   ├── binary_format_test.rs
-│   ├── office_ingestion_test.rs
-│   ├── benchmark_test.rs
-│   └── fixtures/     # Test data
-├── docs/             # Documentation
-│   ├── BUILD_SETUP.md
-│   ├── binary_format.md
-│   └── onnx_integration.md
-├── Cargo.toml
-└── Dockerfile
-```
-
-## Schema Format
-
-Define entity types and relations in `schema.yaml`:
-
-```yaml
-entities:
-  Person:
-    properties: [name, age, email]
-  Organization:
-    properties: [domain, industry]
-
-relations:
-  employed_by:
-    from: Person
-    to: Organization
-```
-
-## Examples
-
-### Employee Knowledge Graph
-
-Input text:
-```
-Alice Johnson is a Person who works at Acme Corporation, an Organization.
-Bob Smith is a Person employed by MegaCorp.
-```
-
-After compilation, queries:
-```
-> ragc query --workspace output --count "entities Person"
-Found 2 Person entities
-
-> ragc query --workspace output "entities Organization"
-Found 2 Organization entities
-```
-
-## Performance
-
-| Metric | JSONL | Binary |
-|--------|-------|--------|
-| Load time | ~50ms | ~0.5ms |
-| Count by type | ~10ms | <100μs |
-| Memory per entity | ~500 bytes | ~50 bytes |
-
-## Roadmap
-
-- [x] Phase 1: Clean graph extraction
-- [x] Phase 2: Binary compilation format
-- [x] Phase 3: ONNX ML integration
-- [x] Phase 4: Office document support
-- [ ] Phase 5: Performance optimization and benchmarks
-
-## License
-
-MIT OR Apache-2.0
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Run tests: `cargo test`
-4. Submit a pull request
-
----
-
-## Build Issues?
-
-See [BUILD_SETUP.md](docs/BUILD_SETUP.md) for troubleshooting common build problems on Windows.
+The compiler writes a JSONL workspace directory and sibling binary artifacts. The query command prefers a sibling binary when present. Text, CSV, SQL, and PDF have ingestion paths. SQL is parsed as input. Office ingestion returns an unavailable error. The library exports the same core operations through `src/lib.rs`. See [contributor instructions](AGENTS.md) and the [binary format](docs/binary_format.md).

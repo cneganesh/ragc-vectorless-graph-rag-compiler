@@ -4,7 +4,7 @@
 
 RAGC is a Rust research prototype for compiling enterprise knowledge into a local graph that applications can query without calling a language model. The broader research goal is to reduce the cost and latency of enterprise AI integrations while preserving answer quality and making answers auditable. The current repository provides a CLI and an embeddable Rust library. Enterprise connectors, workflow orchestration, model routing, answer generation, and a serving layer are research directions.
 
-Treat the manifest, source, and reproducible tests as evidence of implementation. README.md, architecture.md, manual.md, INNOVATION_SPRINT.md, the research notes, and the phase plans contain useful design history and claims that still need verification.
+Treat the manifest, source, and reproducible tests as evidence of implementation. README.md describes the current entry points. Historical design notes remain available in Git history.
 
 Read [the research roadmap](docs/RESEARCH_ROADMAP.md) for deliverables, verification status, and the next milestone.
 
