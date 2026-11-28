@@ -21,11 +21,17 @@ EDGE = re.compile(r"([\w-]+)\s+(-{2,}>|-\.->)(?:\|([^|]+)\|)?\s+([\w-]+)")
 SERVICE = re.compile(r"\|\s*\[([^]]+)\]\([^)]*\)\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|")
 INTENTS = (
     ("path", r"(?:what is the documented path from|how does) (.+?) (?:to|reach) (.+)"),
+    ("path", r"trace the path from (.+?) to (.+)"),
     ("path", r"can (.+?) reach (.+?)(?: through other services)?"),
-    ("edge", r"does (.+?) (?:talk to|call|connect to) (.+)"),
+    ("edge", r"does (.+?) (?:talk to|call|connect to) (.+?)(?: directly)?"),
+    ("edge", r"is there a direct link from (.+?) to (.+)"),
     ("upstream", r"(?:who|what|which services) (?:calls?|connects? to) (.+)"),
+    ("upstream", r"(?:list the callers of|which services depend on) (.+)"),
     ("downstream", r"(?:what does|which services does) (.+?) (?:call|connect to|talk to)"),
+    ("downstream", r"(?:list the dependencies of|what are the direct dependencies of) (.+)"),
     ("describe", r"(?:what does (.+?) do|what is (.+?) for|describe (.+))"),
+    ("describe", r"(?:summarize|give me an overview of|what is the role of) (.+)"),
+    ("describe", r"what(?:'s| is) (.+?) responsible for"),
 )
 HELP = "Ask what a service does, which services it calls, who calls it, or how it reaches another service."
 

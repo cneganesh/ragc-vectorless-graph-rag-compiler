@@ -13,6 +13,7 @@ on:
     paths:
       - .github/workflows/ragc-public-pilot.yml
       - scripts/demo_pilot.py
+      - scripts/demo_pilot_evaluation.py
       - tests/fixtures/public-pilot/**
 
 permissions:
@@ -26,6 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Verify the pilot against labeled questions
         shell: bash
@@ -34,6 +36,15 @@ jobs:
           echo '```text' >> "$GITHUB_STEP_SUMMARY"
           python3 -B scripts/demo_pilot.py --benchmark tests/fixtures/public-pilot/questions.json \
             | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Score the expanded split against baseline and current parser
+        shell: bash
+        run: |
+          git show 2481e991c367370fec96084da98d23db93eb153e:scripts/demo_pilot.py > "$RUNNER_TEMP/demo_baseline.py"
+          echo '### Expanded public documentation evaluation' >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          python3 -B scripts/demo_pilot_evaluation.py --baseline "$RUNNER_TEMP/demo_baseline.py" | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Answer the supplied question
