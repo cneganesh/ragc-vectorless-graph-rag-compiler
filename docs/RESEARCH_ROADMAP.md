@@ -229,6 +229,8 @@ The [production path](PRODUCTION_PATH.md) separates question serving from docume
 
 The PDF integration suite generates a 300-page searchable PDF and checks actual compiled graph queries through both binary and JSONL. It has 240 affirmative relationships expressed in supported syntax, 30 affirmative paraphrases, and 30 negated statements. The gate requires every explicit relationship, zero wrong or negated relationships, and identical results across formats. Paraphrase recovery is reported separately. PDF extraction uses decoded page content and propagates errors so an unreadable source fails compilation or update before workspace writes. Run `cargo test --test pdf_extraction_test -- --nocapture` on Linux.
 
+Linux CI compiled the 65,422-byte PDF in 62 ms. Both backends returned 240/240 exact explicit answers and 0/30 paraphrased answers, with no incorrect edges across 300 queries per backend. All 30 negated statements returned no employment edge. The binary completed the 300 queries in 0.450 s and JSONL in 0.690 s. The shared in-process lookup returned 10,000/10,000 exact results in each worker-count run. Its burst p95 was 74.3 ms with one worker, 70.8 ms with eight, and 80.0 ms with 32. These are single-run measurements. [Passing Linux run](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46179636255).
+
 The test isolates page count and basic text extraction. The PDF has a single standard font and one statement per page. Page citations, scans, tables, multiple columns, and questions that need cross-page context require separate capability and evaluation. The Rust graph reads and reconstructs its workspace for ordinary query calls. The Python burst result applies only to the release lookup.
 
 
@@ -238,4 +240,4 @@ Record corpus and source versions, baseline and model versions, configuration, t
 
 ## Resume work
 
-Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Use the release experiment to test a held-out product and compare structured intake with retrieval and generation. Validate enterprise data access and operating measurements before using real company sources. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
+Start with this roadmap and `AGENTS.md`. Verify GitHub Actions on the latest commit. Update the status in this table with the commit, run link, outcome, and unresolved failures. Use a held-out product to compare structured intake with retrieval and generation. For PDFs, evaluate page-level source evidence on a labeled public corpus before working on broad document Q&A. Validate enterprise data access and operating measurements before using real company sources. Keep source version and visibility fixed across all comparison arms. Keep synthetic data in the repository.
