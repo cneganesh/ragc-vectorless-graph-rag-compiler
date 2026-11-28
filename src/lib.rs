@@ -8,6 +8,7 @@ pub mod parser;
 pub mod query;
 pub mod query_output;
 pub mod schema;
+pub mod snapshot;
 pub mod storage;
 
 pub use binary::{compile_to_rustc, BinaryOptions};

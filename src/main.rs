@@ -35,6 +35,12 @@ enum Commands {
         question: CatalogCommand,
     },
 
+    /// Compile or query a portable evidence snapshot
+    Snapshot {
+        #[command(subcommand)]
+        command: SnapshotCommand,
+    },
+
     /// Compile documents into a workspace.rag bundle
     Compile {
         /// Input files or directory to compile
@@ -95,6 +101,27 @@ enum CatalogCommand {
     Dependency { service: String, target: String },
 }
 
+#[derive(Subcommand)]
+enum SnapshotCommand {
+    /// Compile the PDF, text, and CSV sources in a trusted manifest
+    Compile {
+        #[arg(long)]
+        manifest: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Find the owners of a service's declared dependencies
+    DependencyOwners {
+        #[arg(long)]
+        artifact: PathBuf,
+        #[arg(long)]
+        as_of: u64,
+        #[arg(long)]
+        group: Vec<String>,
+        service: String,
+    },
+}
+
 fn main() {
     let cli = Cli::parse();
 
@@ -129,6 +156,32 @@ fn main() {
                 }
             }
         }
+        Commands::Snapshot { command } => {
+            let result = match command {
+                SnapshotCommand::Compile { manifest, out } => {
+                    ragc::snapshot::compile(&manifest, &out).and_then(|report| {
+                        serde_json::to_string_pretty(&report).map_err(|error| error.to_string())
+                    })
+                }
+                SnapshotCommand::DependencyOwners {
+                    artifact,
+                    as_of,
+                    group,
+                    service,
+                } => ragc::snapshot::dependency_owners(&artifact, &service, as_of, &group)
+                    .and_then(|answer| {
+                        serde_json::to_string_pretty(&answer).map_err(|error| error.to_string())
+                    }),
+            };
+            match result {
+                Ok(output) => println!("{output}"),
+                Err(error) => {
+                    eprintln!("Snapshot error: {error}");
+                    std::process::exit(1);
+                }
+            }
+        }
+
         Commands::Compile { input, schema, out } => {
             if let Err(e) = compile(&input, &schema, &out) {
                 eprintln!("Compile error: {}", e);

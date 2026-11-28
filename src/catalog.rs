@@ -5,17 +5,17 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
-enum Relation {
+pub(crate) enum Relation {
     Owner,
     DependsOn,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Fact {
-    service: String,
-    relation: Relation,
-    value: String,
+pub(crate) struct Fact {
+    pub(crate) service: String,
+    pub(crate) relation: Relation,
+    pub(crate) value: String,
 }
 
 #[derive(Serialize, PartialEq, Eq)]
@@ -58,13 +58,13 @@ pub enum CatalogQuestion<'a> {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Snapshot {
-    source: String,
-    version: String,
-    file: PathBuf,
-    effective_at: u64,
-    expires_at: u64,
-    audience: Vec<String>,
+pub(crate) struct Snapshot {
+    pub(crate) source: String,
+    pub(crate) version: String,
+    pub(crate) file: PathBuf,
+    pub(crate) effective_at: u64,
+    pub(crate) expires_at: u64,
+    pub(crate) audience: Vec<String>,
 }
 
 #[derive(Clone, PartialEq, Eq, Serialize)]
@@ -75,20 +75,13 @@ struct SnapshotCitation {
     expires_at: u64,
 }
 
-/// Use a trusted manifest and the groups established by the calling application.
-pub fn answer_catalog_at(
-    manifest: &Path,
-    as_of: u64,
-    groups: &[String],
-    question: CatalogQuestion<'_>,
-) -> Result<CatalogAnswer, String> {
+pub(crate) fn load_snapshots(manifest: &Path) -> Result<Vec<Snapshot>, String> {
     let contents =
         std::fs::read(manifest).map_err(|error| format!("{}: {error}", manifest.display()))?;
     let snapshots: Vec<Snapshot> = serde_json::from_slice(&contents)
         .map_err(|error| format!("{}: {error}", manifest.display()))?;
     let mut versions = BTreeSet::new();
     let mut effective_times = BTreeSet::new();
-    let mut latest = BTreeMap::<&str, &Snapshot>::new();
     for snapshot in &snapshots {
         if snapshot.source.trim().is_empty()
             || snapshot.version.trim().is_empty()
@@ -106,6 +99,20 @@ pub fn answer_catalog_at(
         {
             return Err("Duplicate catalog snapshot version or effective time".into());
         }
+    }
+    Ok(snapshots)
+}
+
+/// Use a trusted manifest and the groups established by the calling application.
+pub fn answer_catalog_at(
+    manifest: &Path,
+    as_of: u64,
+    groups: &[String],
+    question: CatalogQuestion<'_>,
+) -> Result<CatalogAnswer, String> {
+    let snapshots = load_snapshots(manifest)?;
+    let mut latest = BTreeMap::<&str, &Snapshot>::new();
+    for snapshot in &snapshots {
         if snapshot.effective_at <= as_of
             && latest
                 .get(snapshot.source.as_str())

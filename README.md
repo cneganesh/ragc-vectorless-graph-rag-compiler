@@ -2,6 +2,44 @@
 
 RAGC is an independent research prototype for answering bounded questions from verifiable records. The Rust CLI compiles documents into a local graph and queries explicit service-catalog facts. A small Python reference implementation tests a simpler idea for version-sensitive documentation. Where a question identifies a product, release, and item, an exact lookup can return the recorded event and its source without calling a model.
 
+## Try the compiled `.ragc` snapshot
+
+This experiment compiles explicit service relationships and owners into one SQLite-backed file. The mixed-source demo generates a searchable PDF, text, and CSV and checks the results through the Python adapter.
+
+```text
+cargo build
+python -B scripts/snapshot_demo.py --binary target/debug/ragc
+```
+
+On Windows use `target/debug/ragc.exe` if you have a working Rust and C toolchain. The GitHub Actions Linux run also executes the demo and shows the cited result in its summary.
+
+To use your own files, create a JSON manifest with one entry per source version. Each entry has `source`, `version`, `file`, `effective_at`, `expires_at`, and `audience`. File paths are relative to the manifest unless absolute. Times are Unix seconds and expiry is exclusive. Use a higher effective time to supersede an earlier version of the same source. The latest version governs even when it has expired or the caller cannot see it.
+
+```json
+[
+  {"source":"architecture","version":"v1","file":"architecture.pdf","effective_at":0,"expires_at":2000000000,"audience":["staff"]},
+  {"source":"owners","version":"v1","file":"owners.txt","effective_at":0,"expires_at":2000000000,"audience":["staff"]}
+]
+```
+
+Use one explicit statement per extracted line in text and searchable PDFs, such as `Billing depends on Ledger.` or `Ledger is owned by Platform.` Names are case-sensitive. The starter prose profile accepts letters, digits, underscores, and hyphens in names. CSV inputs use the columns `service,relation,value` with `owner` or `depends_on`. Compilation reports unmatched lines and textless PDF pages. The starter profile does not interpret arbitrary prose, OCR scans, or extract PDF tables.
+
+```text
+cargo run -- snapshot compile --manifest sources.json --out team.ragc
+cargo run -- snapshot dependency-owners --artifact team.ragc --as-of 100 --group staff Billing
+```
+
+Use a new output filename for each build. The compiler rejects an existing output. The query reads the compiled file and returns a proof for each `dependency → owner` result, including source version and SHA-256, a PDF page or text/CSV line, and a supporting excerpt. An unverified result can include partial visible proofs and the names of visible dependencies with missing ownership evidence. It does not establish that the source documents are complete.
+
+```python
+from scripts.ragc_snapshot import Snapshot
+
+knowledge = Snapshot("team.ragc", binary="target/debug/ragc")
+result = knowledge.dependency_owners("Billing", as_of=100, groups=("staff",))
+```
+
+The Python adapter invokes the same Rust CLI. In an application, derive caller groups from verified identity and send only the authorized result to a model or UI. Treat the snapshot file itself as sensitive because it contains all compiled groups' evidence. See [the system goal](goal.md).
+
 ## Try the chatbot
 
 From the repository root with Python 3.11 or newer:

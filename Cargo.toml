@@ -44,7 +44,9 @@ serde_yaml = "0.9"
 # Requires proper Windows linker setup (dlltool.exe)
 # ort = { version = "2.0.0-rc.15", optional = true }
 
-[dev-dependencies]
+# Portable knowledge snapshots
+rusqlite = { version = "0.37", features = ["bundled"] }
+sha2 = "0.10"
 tempfile = "3.12"
 
 [features]
