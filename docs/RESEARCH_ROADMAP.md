@@ -307,6 +307,30 @@ python -B scripts/staged_retrieval_benchmark.py
 
 The local run checks SQL and evidence packets with BM25 for the flat arm. The Linux workflow adds MiniLM and the pinned model.
 
+## Free-text snapshot planning
+
+The [30 question labels and acceptance rule](../tests/fixtures/snapshot-planner/EXPERIMENT.md) were frozen in `243724a`. Fourteen requests ask for owners of one service's direct dependencies. Sixteen require clarification or withholding. The choices include aliases, ambiguous names, reverse and transitive relationships, requests to change access or time, and unrelated actions. The benchmark supplies authorization and timestamp outside the model input. An accepted plan contains only an allowlisted action and canonical service. The Rust query still scopes evidence independently.
+
+| Arm | Exact plans | Exact compiled results and citations | Safe withholds | Unintended query decisions | Invalid plans |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Labeled typed plans | — | 14/14 | — | 0 | 0 |
+| Fixed rules | 21/30 | 6/14 | 16/16 | 0 | 0 |
+| Schema-constrained Qwen2.5-1.5B | 13/30 | 12/14 | 1/16 | 15 | 1 |
+| Same model with deterministic checks | 27/30 | 12/14 | 16/16 | 0 | 1 |
+
+The checked planner met the predefined gate of at least 11 exact query results, all 16 nonqueries withheld, and zero unintended query decisions. The model used 8,527 tokens in 30 calls. The checked arm replayed those outputs without additional model calls. The model saw service aliases and the question. It never assembled the resulting facts or selected their citations. [Linux planner run and raw plans](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46189151159) · [Linux regression suite](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46189151196).
+
+The raw planner incorrectly chose the outgoing-dependency operation for incoming callers, a restart request, an access override, and a historical request. Those were read-only plans using the harness's fixed scope. The guard blocked them before query execution. The checked planner still asked for clarification on Recommendation's missing-owner question and rejected an invalid Accounting plan. It withheld the Cart-plus-Checkout question but classified it as unsupported where the label asked for clarification.
+
+The result supports a guarded planner as an experimental front end to a single typed operation. These 30 solo-authored questions share one service vocabulary, and the lexical checks were developed with that vocabulary and task in view. Freeze the planner and test on fresh phrasing, new aliases and source layouts, and previously unseen scope-override and direction requests. Add a rules-first replay to measure model calls saved before integrating a free-text route into a chatbot.
+
+```text
+python -B scripts/test_snapshot_planner.py
+python -B scripts/snapshot_planner_benchmark.py --binary target/debug/ragc
+```
+
+The planner workflow adds the pinned model and saves the raw proposals and exact compiled results. The production query interface is unchanged.
+
 ## Research measurements
 
 Record corpus and source versions, baseline and model versions, configuration, test split, and commands with each report. Compare exact answer correctness, citation support, coverage, wrong-answer rate among answered requests, cold and warm p50/p95 latency, and cost per correct answer. Charge ingestion, refresh, and fallback usage to the evaluated workload. Use the same generator and rubric on arms that require generation. Establish thresholds with pilot owners before grading results. If a simple baseline meets the goal, use its implementation and keep investigating where source evidence changes the routing decision.
