@@ -47,6 +47,16 @@ jobs:
           python3 -B scripts/demo_pilot_evaluation.py --baseline "$RUNNER_TEMP/demo_baseline.py" | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Score frozen parser against reviewer questions
+        if: ${{ hashFiles('tests/fixtures/public-pilot/reviewer_questions.json') != '' }}
+        shell: bash
+        run: |
+          git diff --exit-code d49bd8ebd196453a3f3fbf23e8c103b382ef4811 -- scripts/demo_pilot.py
+          echo '### Blind reviewer evaluation' >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          python3 -B scripts/demo_pilot_evaluation.py --fixture tests/fixtures/public-pilot/reviewer_questions.json | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
       - name: Answer the supplied question
         shell: bash
         env:

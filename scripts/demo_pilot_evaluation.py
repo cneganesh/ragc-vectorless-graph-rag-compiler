@@ -78,10 +78,11 @@ def evaluate(pilot, experiment):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, default=Path("target/pilot"))
+    parser.add_argument("--fixture", type=Path, default=FIXTURE)
     parser.add_argument("--baseline", type=Path, help="Original demo_pilot.py to compare")
     args = parser.parse_args()
     documents = [download(args.cache, label) for label in ("architecture", "services")]
-    experiment = json.loads(FIXTURE.read_bytes())
+    experiment = json.loads(args.fixture.read_bytes())
     if args.baseline:
         spec = importlib.util.spec_from_file_location("demo_baseline", args.baseline)
         baseline = importlib.util.module_from_spec(spec)
