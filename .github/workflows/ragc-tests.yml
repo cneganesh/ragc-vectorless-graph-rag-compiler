@@ -106,3 +106,15 @@ jobs:
             printf '::notice title=Release evidence benchmark::%s\n' "$line"
           done < target/release-summary.txt
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Measure the PDF and chatbot burst
+        shell: bash
+        run: |
+          echo '### PDF coverage and chatbot burst' >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          cargo test --test pdf_extraction_test -- --nocapture | tee -a "$GITHUB_STEP_SUMMARY" target/pdf-summary.txt
+          python -B scripts/release_load.py | tee -a "$GITHUB_STEP_SUMMARY" target/burst-summary.txt
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do
+            printf '::notice title=PDF and burst benchmark::%s\n' "$line"
+          done < <(rg '^(300 pages|binary:|JSONL:|10000 requests)' target/pdf-summary.txt target/burst-summary.txt --no-filename)

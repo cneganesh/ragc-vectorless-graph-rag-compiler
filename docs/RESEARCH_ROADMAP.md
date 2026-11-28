@@ -211,7 +211,25 @@ The lookup missed eight natural answerable probes, seven at request parsing and 
 
 Run `python -B scripts/test_release_facts.py` and `python -B scripts/release_benchmark.py`. The Linux workflow also runs MiniLM. The generation workflow reuses the pinned Qwen checkpoint and prompt on the 14 probes, comparing BM25 top three against oracle passages, and preserves the raw outputs. Its automated rubric checks event phrases and exact passage citations and needs manual review for paraphrases, negation, and extra claims.
 
+On Linux, MiniLM retrieved the correct passage first on 15/20 controlled answerable cases, putting another release first on 5/20. It recovered all 20 at rank three. [Linux retrieval run](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46178468745).
+
+| Generation arm on the 14 public wording probes | Supported answers | Correct withholds | Unsupported answers | Invalid output |
+| --- | ---: | ---: | ---: | ---: |
+| BM25 top three plus Qwen2.5-0.5B | 3/10 | 0/4 | 10 | 1 |
+| Oracle evidence plus the same model | 0/10 | 0/4 | 11 | 3 |
+
+The model used 4,887 tokens in 28 calls. These scores apply to the pinned model, prompt, and phrase-and-citation rubric. Withholding includes clarification and abstention cases, and the generator has no distinct clarification output. [Linux generation run and raw artifact](https://github.com/cneganesh/ragc-vectorless-graph-rag-compiler/actions/runs/46178468875).
+
 **Next.** Hold out whole products or releases and collect question wording before building their adapters. Compare a structured chatbot selector, version-aware BM25, and the same generator over raw source passages. Count source curation, refresh time, and clarification turns alongside accuracy and latency. Start with an exact-key store or SQLite. Evaluate graph traversal when a proposed workflow needs joins or dependency chains.
+
+
+## Burst traffic and 300-page PDF checks
+
+The [production path](PRODUCTION_PATH.md) separates question serving from document compilation. The terminal chatbot holds a read-only index. `python -B scripts/release_load.py` sends a synthetic burst of 10,000 calls through that shared Python lookup with one, eight, and 32 worker threads. It verifies each response against the controlled labels and reports burst completion percentiles, including queueing from the common arrival time. These are in-process measurements with a 20-record catalog, no HTTP and no inference. Add a real HTTP load test before setting a service capacity target.
+
+The PDF integration suite generates a 300-page searchable PDF and checks actual compiled graph queries through both binary and JSONL. It has 240 affirmative relationships expressed in supported syntax, 30 affirmative paraphrases, and 30 negated statements. The gate requires every explicit relationship, zero wrong or negated relationships, and identical results across formats. Paraphrase recovery is reported separately. PDF extraction uses decoded page content and propagates errors so an unreadable source fails compilation or update before workspace writes. Run `cargo test --test pdf_extraction_test -- --nocapture` on Linux.
+
+The test isolates page count and basic text extraction. The PDF has a single standard font and one statement per page. Page citations, scans, tables, multiple columns, and questions that need cross-page context require separate capability and evaluation. The Rust graph reads and reconstructs its workspace for ordinary query calls. The Python burst result applies only to the release lookup.
 
 
 ## Research measurements

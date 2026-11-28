@@ -152,7 +152,6 @@ fn collect_doc_files(input: &Path) -> Result<Vec<PathBuf>, String> {
 }
 
 /// Load file content based on file type - uses appropriate ingest function
-/// PDFs that cannot be extracted will return empty string (graceful fallback)
 fn load_file_content(path: &Path) -> Result<String, String> {
     let ext = path
         .extension()
@@ -160,20 +159,8 @@ fn load_file_content(path: &Path) -> Result<String, String> {
         .map(|s| s.to_lowercase());
 
     match ext.as_deref() {
-        Some("pdf") => {
-            // Try PDF extraction, but return empty string on failure
-            // This allows compilation to proceed with other files
-            match ingest_pdf(path) {
-                Ok(content) => Ok(content),
-                Err(e) => {
-                    eprintln!(
-                        "Warning: Could not extract PDF {:?}: {}. Skipping.",
-                        path, e
-                    );
-                    Ok(String::new()) // Return empty string to continue compilation
-                }
-            }
-        }
+        Some("pdf") => ingest_pdf(path)
+            .map_err(|error| format!("Could not extract PDF {}: {error}", path.display())),
         Some("csv") => ingest_csv(path),
         Some("sql") => ingest_sql(path),
         Some("txt") | Some("md") | Some("json") | None => ingest_text(path),

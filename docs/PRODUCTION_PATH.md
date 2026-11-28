@@ -9,3 +9,11 @@ Start with a read-only version or service-catalog workflow. Choose one source ow
 5. **Package after the evidence supports it.** Keep the prototype behind a narrow internal API or CLI until the response contract stabilizes. Add a pinned dependency build, signed release artifacts, reproducible integration tests, a security and license review, package metadata and SBOM, and documented operating procedures. Verify health checks, quotas, rollback, and backup restore in staging. Start with a small read-only deployment and a human escalation path.
 
 Use the smallest engine that meets the agreed criteria. Exact lookups or SQLite may cover the first workflow. Add graph traversal when the questions require joins or relationships. Add a model only where it improves measured coverage at acceptable error and cost.
+
+## Serve bursts and compile documents separately
+
+Compile each approved document version offline. Check document and page coverage, label representative questions, and validate source-page citations before publishing an immutable workspace. Serve from a warm snapshot and swap versions atomically. A scan requires OCR and its own quality checks. Keep extraction failures and unsupported question types visible.
+
+At the chatbot boundary, derive tenant and permissions from authenticated identity, cap request sizes, apply per-tenant rate limits, and give each replica bounded concurrency and a short queue. Return `429` with `Retry-After` when a caller exceeds a quota and `503` when shared capacity is exhausted. Apply timeouts and cap any model fallback separately. Preserve permissions across caches and version them with the active snapshot. Use readiness checks for a validated in-memory index and shed load before the process runs out of memory.
+
+Measure the HTTP service under steady load and a burst of simultaneous arrivals. Report sustained requests per second at the agreed p95/p99 latency and error-rate targets, queue depth, rejection rate, worker CPU and memory, and fallback utilization. Repeat under cold startup and snapshot refresh. A thread-pool test of local lookups gives an upper-bound experiment for one workload, while the deployed service needs its own measurements.

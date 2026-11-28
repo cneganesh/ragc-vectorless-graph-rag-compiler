@@ -44,7 +44,7 @@ Pass the query as one quoted argument. Compile writes a directory with JSONL and
 
 - Document compilation recognizes named entities in explicit sentence patterns. Its employment rule covers specific affirmative phrases. The compiled graph still needs persisted evidence, source versions, and access rules.
 - The catalog experiment queries explicit CSV records directly and returns file and line citations. It provides a simple local baseline for subsequent graph and routing experiments.
-- Failed PDF extraction can warn and contribute empty input while compilation succeeds. Ingestion coverage and unsupported or partially parsed documents need to be visible to callers.
+- Failed PDF extraction causes compilation or update to fail before workspace persistence. Ingestion coverage and unsupported or partially parsed documents need to be visible to callers.
 - Update preserves IDs for matching names and deduplicates repeated employment edges. Production updates still need deletions, version consistency, and atomic publication.
 - Validate graph integrity during loading. JSONL and binary reconstruction can fall back to node index zero for unresolved endpoints. Verify format and backend parity for queries, especially relation filters and traversal with parallel edges.
 - The unfiltered binary type count uses an index after loading. Public queries still read and decode the binary per call, and some paths reconstruct the graph. Measure cold execution, warm execution, and memory separately. Treat README performance and accuracy figures as unverified targets.

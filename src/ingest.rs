@@ -66,59 +66,17 @@ fn try_pdfium_extraction(path: &Path) -> Result<String, String> {
 }
 
 fn ingest_pdf_lopdf(path: &Path) -> Result<String, String> {
-    // Use lopdf for pure Rust PDF text extraction (fallback)
     let document = lopdf::Document::load(path)
-        .map_err(|e| format!("Failed to open PDF with lopdf: {:?}", e))?;
+        .map_err(|error| format!("Failed to open PDF: {error}"))?;
+    let pages: Vec<_> = document.get_pages().into_keys().collect();
+    let text = document
+        .extract_text(&pages)
+        .map_err(|error| format!("Failed to decode PDF text: {error}"))?;
 
-    let mut text = String::new();
-
-    // Get pages from the document
-    let pages = document.get_pages();
-
-    // Extract text from each page
-    for (_, page_id) in pages.iter() {
-        if let Some(page) = document.objects.get(page_id) {
-            extract_text_from_page_object(page, &mut text);
-        }
-    }
-
-    if text.is_empty() {
-        Err("Could not extract any text from PDF - the PDF may use encoding not supported by lopdf or pdfium".to_string())
+    if text.trim().is_empty() {
+        Err("No extractable text in PDF".to_string())
     } else {
         Ok(text)
-    }
-}
-
-fn extract_text_from_page_object(obj: &lopdf::Object, text: &mut String) {
-    match obj {
-        lopdf::Object::Dictionary(dict) => {
-            // Get Contents field which contains page content stream
-            if let Ok(contents_result) = dict.get(b"Contents") {
-                match contents_result {
-                    lopdf::Object::Stream(stream) => {
-                        // Extract raw stream content
-                        let content = String::from_utf8_lossy(&stream.content);
-                        text.push_str(&content);
-                        text.push('\n');
-                    }
-                    lopdf::Object::Dictionary(_) | lopdf::Object::Array(_) => {
-                        // Handle indirect content references
-                    }
-                    _ => {}
-                }
-            }
-
-            // Recursively search for text in child objects
-            for (_, value) in dict.iter() {
-                extract_text_from_page_object(value, text);
-            }
-        }
-        lopdf::Object::Array(arr) => {
-            for item in arr {
-                extract_text_from_page_object(item, text);
-            }
-        }
-        _ => {}
     }
 }
 

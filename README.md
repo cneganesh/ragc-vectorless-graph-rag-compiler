@@ -35,6 +35,7 @@ Render `message` and `citations` for `verified`. For `clarify`, ask for the miss
 ```text
 python -B scripts/test_release_facts.py
 python -B scripts/release_benchmark.py
+python -B scripts/release_load.py
 python -B scripts/demo_pilot.py --benchmark tests/fixtures/public-pilot/questions.json
 ```
 
@@ -46,6 +47,7 @@ Use a Rust toolchain on Linux with native build tools. GitHub Actions runs the R
 
 ```text
 cargo test
+cargo test --test pdf_extraction_test -- --nocapture
 cargo run -- compile --input tests/fixtures/docs/example.txt --schema tests/fixtures/schema.yaml --out scratch.rag
 cargo run -- query --workspace scratch.rag --format json "entities Person"
 cargo run -- catalog --source tests/fixtures/catalog/services.csv owner Billing
